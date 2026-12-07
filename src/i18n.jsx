@@ -56,6 +56,9 @@ const dict = {
     'maker.newBlank': '+ New blank list', 'maker.newOfficial': '+ New from current tier list',
     'maker.defaultName': 'List {n}', 'maker.copySuffix': '{name} (copy)', 'maker.promptName': 'Name for this list:',
     'maker.confirmDeleteList': 'Delete the list "{name}"? This cannot be undone.',
+    'maker.buildImage': 'Build image', 'maker.building': 'Building…',
+    'maker.imgEmpty': 'Place at least one deck in a tier first.', 'maker.imgFail': 'Could not build the image. Please try again.',
+    'img.credit': 'SingleDogK · Union Arena Malaysia Tier List', 'img.hint': 'Right-click the image (or long-press on a phone) and choose “Save image as…”.', 'img.download': 'Download PNG',
   },
   zh: {
     'nav.list': '梯队榜', 'nav.maker': '梯队制作', 'nav.ban': 'BP 禁选', 'nav.changelog': '更新日志',
@@ -112,6 +115,9 @@ const dict = {
     'maker.newBlank': '+ 新建空白榜单', 'maker.newOfficial': '+ 以当前梯队榜新建',
     'maker.defaultName': '榜单 {n}', 'maker.copySuffix': '{name}（副本）', 'maker.promptName': '为这个榜单命名：',
     'maker.confirmDeleteList': '删除榜单“{name}”？此操作无法撤销。',
+    'maker.buildImage': '生成图片', 'maker.building': '生成中…',
+    'maker.imgEmpty': '请先把至少一张套牌放进梯队。', 'maker.imgFail': '无法生成图片，请重试。',
+    'img.credit': 'SingleDogK · Union Arena 马来西亚梯队榜', 'img.hint': '在图片上点右键（手机上长按），选择“图片另存为…”即可保存。', 'img.download': '下载 PNG',
   },
 }
 

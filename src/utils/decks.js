@@ -25,7 +25,9 @@ export const seriesNamesZh = {
 export const deckName = (d, lang = 'en') => (lang === 'zh' && seriesNamesZh[d.series]) || seriesNames[d.series] || d.series.toUpperCase()
 // text used by search boxes: matches English name, Chinese name, slug and id
 export const deckSearchText = d => `${deckName(d, 'en')} ${deckName(d, 'zh')} ${d.series} ${d.id}`.toLowerCase()
-export const deckImage = d => `${imageBase}${d.id.includes('_') ? `${d.id}deck` : `${d.id}_deck`}.webp`
+export const deckStem = d => (d.id.includes('_') ? `${d.id}deck` : `${d.id}_deck`)
+// images are copied into public/decks/ so they are served from this site (and can be drawn into the exported picture)
+export const deckImage = d => `${import.meta.env.BASE_URL}decks/${deckStem(d)}.webp`
 export const deckLabel = d => d.id.replace('_', '.')
 
 // flat list of every deck with a unique key

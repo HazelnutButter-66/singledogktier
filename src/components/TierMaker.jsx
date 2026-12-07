@@ -5,6 +5,7 @@ import {
 } from '@dnd-kit/core'
 import { deckByKey, deckImage, deckName, deckLabel, deckSearchText, hue, palette } from '../utils/decks'
 import { useLang } from '../i18n'
+import { buildTierImage } from '../utils/exportImage'
 import { blank, fromCurrent, findContainer, loadStore, makeList, moveDeck, newTierId, saveStore } from '../utils/makerState'
 
 // ---------- one deck thumbnail (draggable, and a drop target so items can be reordered) ----------
@@ -208,6 +209,37 @@ export default function TierMaker() {
     URL.revokeObjectURL(a.href)
   }
 
+  // draw the list into a PNG and show it in a new tab, so it can be saved with right-click / long-press
+  const [building, setBuilding] = useState(false)
+  const buildImage = async () => {
+    if (building) return
+    const tiers = state.tiers.filter(x => x.items.length)
+    if (!tiers.length) return alert(t('maker.imgEmpty'))
+    setBuilding(true)
+    const win = window.open('', '_blank') // must open inside the click, or popup blockers stop it
+    try {
+      const blob = await buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit') })
+      const url = URL.createObjectURL(blob)
+      const file = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.png`
+      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+      if (win) {
+        win.document.open()
+        win.document.write(`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(active.name)}</title></head>
+<body style="margin:0;background:#0d0f17;color:#9aa1bb;font:15px system-ui,sans-serif;text-align:center">
+<p style="margin:14px">${esc(t('img.hint'))} <a href="${url}" download="${esc(file)}" style="color:#22d3ee;font-weight:600">${esc(t('img.download'))}</a></p>
+<img src="${url}" alt="${esc(active.name)}" style="max-width:100%;height:auto;display:block;margin:0 auto 24px"></body></html>`)
+        win.document.close()
+      } else {
+        const a = document.createElement('a'); a.href = url; a.download = file; a.click() // popup was blocked: just download it
+      }
+    } catch {
+      win?.close()
+      alert(t('maker.imgFail'))
+    } finally {
+      setBuilding(false)
+    }
+  }
+
   const tb = 'rounded-[10px] border border-line bg-panel px-3.5 py-2 text-sm font-semibold hover:brightness-125 disabled:opacity-40 disabled:hover:brightness-100'
   const placed = state.tiers.reduce((a, x) => a + x.items.length, 0)
 
@@ -235,6 +267,7 @@ export default function TierMaker() {
             <button className={`${tb} !border-accent !bg-accent text-white`} onClick={addTier}>{t('maker.add')}</button>
             <button className={tb} onClick={newBlank}>{t('maker.newBlank')}</button>
             <button className={tb} onClick={newOfficial}>{t('maker.newOfficial')}</button>
+            <button className={`${tb} !border-accent2 text-accent2`} onClick={buildImage} disabled={building}>{building ? t('maker.building') : t('maker.buildImage')}</button>
             <button className={tb} onClick={download}>{t('maker.download')}</button>
           </div>
         </div>

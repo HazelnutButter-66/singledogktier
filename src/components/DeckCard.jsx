@@ -13,7 +13,7 @@ export default function DeckCard({ deck, name, imageBase, style }) {
       <div className="relative grid aspect-[3/4] place-items-center overflow-hidden p-2.5 text-center text-base leading-tight font-bold break-words text-white"
            style={{ background: `hsl(${hue(deck.series)} 45% 30%)` }}>
         {!broken && (
-          <img src={`${imageBase}${stem}.webp`} alt={`${name} ${id}`} loading="lazy" onError={() => setBroken(true)}
+          <img src={`${import.meta.env.BASE_URL}decks/${stem}.webp`} alt={`${name} ${id}`} loading="lazy" onError={() => setBroken(true)}
                className="absolute inset-0 size-full object-cover" />
         )}
         <span>{name}</span>
