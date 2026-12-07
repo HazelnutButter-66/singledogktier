@@ -6,9 +6,12 @@ import Hero from './components/Hero'
 import Toolbar from './components/Toolbar'
 import TierSection from './components/TierSection'
 import InfoCards from './components/InfoCards'
+import { deckSearchText } from './utils/decks'
+import { useLang } from './i18n'
 
 export default function App() {
-  const { tiers, seriesNames, imageBase, updated, version } = data
+  const { tiers, imageBase, updated, version } = data
+  const { t } = useLang()
   const [view, setView] = useState(() => (location.hash === '#/maker' ? 'maker' : 'list'))
   useEffect(() => {
     const onHash = () => setView(location.hash === '#/maker' ? 'maker' : 'list')
@@ -17,19 +20,16 @@ export default function App() {
   }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [view])
   const [query, setQuery] = useState('')
-  const [active, setActive] = useState('All')
-  const total = useMemo(() => tiers.reduce((a, t) => a + t.decks.length, 0), [tiers])
+  const [active, setActive] = useState('all')
+  const total = useMemo(() => tiers.reduce((a, x) => a + x.decks.length, 0), [tiers])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return tiers
-      .filter(t => active === 'All' || t.name === active)
-      .map(t => ({
-        tier: t,
-        decks: t.decks.filter(d => !q || `${seriesNames[d.series] || ''} ${d.series} ${d.id}`.toLowerCase().includes(q)),
-      }))
+      .filter(x => active === 'all' || x.id === active)
+      .map(x => ({ tier: x, decks: x.decks.filter(d => !q || deckSearchText(d).includes(q)) }))
       .filter(x => x.decks.length)
-  }, [tiers, seriesNames, query, active])
+  }, [tiers, query, active])
 
   return (
     <>
@@ -40,19 +40,19 @@ export default function App() {
           <Toolbar query={query} setQuery={setQuery} tiers={tiers.slice(0, -1)} active={active} setActive={setActive} />
           <main className="mx-auto max-w-6xl px-5">
             {visible.length
-              ? visible.map(({ tier, decks }) => <TierSection key={tier.id} tier={tier} decks={decks} seriesNames={seriesNames} imageBase={imageBase} />)
-              : <p className="p-10 text-center text-mute">No decks match your search.</p>}
+              ? visible.map(({ tier, decks }) => <TierSection key={tier.id} tier={tier} decks={decks} imageBase={imageBase} />)
+              : <p className="p-10 text-center text-mute">{t('list.empty')}</p>}
           </main>
           <InfoCards />
         </>
       )}
       <footer className="border-t border-line py-6 text-sm text-mute">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2.5 px-5">
-          <span>© 2026 SingleDogK · Fan-made, not affiliated with Bandai</span>
-          <a href="#">Version {version} · Release notes</a>
+          <span>{t('footer.copy')}</span>
+          <a href="#">{t('footer.version', { v: version })}</a>
         </div>
       </footer>
-      <a href="#" className="fixed right-5 bottom-5 rounded-full bg-accent2 px-4.5 py-3 font-bold text-[#06222a] shadow-lg shadow-black/50">♥ Support</a>
+      <a href="#" className="fixed right-5 bottom-5 rounded-full bg-accent2 px-4.5 py-3 font-bold text-[#06222a] shadow-lg shadow-black/50">{t('support')}</a>
     </>
   )
 }

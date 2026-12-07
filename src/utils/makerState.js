@@ -6,10 +6,10 @@ let counter = 0
 export const newTierId = () => `tier-${Date.now().toString(36)}-${counter++}`
 
 // copy of the official tier list (Not Released in Asia is left out)
-export const fromCurrent = () => {
+export const fromCurrent = (label = t => t.name) => {
   const tiers = data.tiers.filter(t => t.id !== 'not-released-in-asia').map(t => ({
     id: newTierId(),
-    name: t.name,
+    name: label(t),
     color: tierColors[t.color],
     items: t.decks.map(d => `${d.series}:${d.id}`),
   }))
@@ -47,22 +47,37 @@ export const findContainer = (state, key) => {
   return state.tiers.find(t => t.items.includes(key))?.id
 }
 
-export const loadState = () => {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (!s || !Array.isArray(s.tiers) || !Array.isArray(s.pool)) return fromCurrent()
-    // drop unknown keys, and put any deck that went missing back in the pool
-    const seen = new Set()
-    const clean = list => list.filter(k => deckByKey[k] && !seen.has(k) && seen.add(k))
-    const tiers = s.tiers.map(t => ({ ...t, items: clean(t.items) }))
-    const pool = clean(s.pool)
-    allDecks.forEach(d => { if (!seen.has(d.key)) pool.push(d.key) })
-    return { tiers, pool }
-  } catch {
-    return fromCurrent()
-  }
+// drop unknown decks, and put any deck that went missing back in the pool
+const sanitize = s => {
+  if (!s || !Array.isArray(s.tiers) || !Array.isArray(s.pool)) return fromCurrent()
+  const seen = new Set()
+  const clean = list => (Array.isArray(list) ? list : []).filter(k => deckByKey[k] && !seen.has(k) && seen.add(k))
+  const tiers = s.tiers.map(t => ({ id: t.id || newTierId(), name: String(t.name ?? ''), color: t.color || '#94a3b8', items: clean(t.items) }))
+  const pool = clean(s.pool)
+  allDecks.forEach(d => { if (!seen.has(d.key)) pool.push(d.key) })
+  return { tiers, pool }
 }
 
-export const saveState = s => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)) } catch { /* storage full or blocked */ }
+// ---- several saved lists ("versions") ----
+const STORE_KEY = 'singledogk-tiermaker-v2'
+export const newListId = () => `list-${Date.now().toString(36)}-${counter++}`
+export const makeList = (name, base) => ({ id: newListId(), name, ...base })
+
+export const loadStore = (firstName = 'List 1') => {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY))
+    if (s && Array.isArray(s.lists) && s.lists.length) {
+      const lists = s.lists.map(l => ({ id: l.id || newListId(), name: String(l.name || 'List'), ...sanitize(l) }))
+      return { lists, activeId: lists.some(l => l.id === s.activeId) ? s.activeId : lists[0].id }
+    }
+  } catch { /* fall through to a fresh store */ }
+  // first visit, or an older single-list save: keep that list as the first one
+  let base
+  try { base = sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY))) } catch { base = fromCurrent() }
+  const first = makeList(firstName, base)
+  return { lists: [first], activeId: first.id }
+}
+
+export const saveStore = s => {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)) } catch { /* storage full or blocked */ }
 }

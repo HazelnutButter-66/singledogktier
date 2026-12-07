@@ -11,7 +11,20 @@ export const palette = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '
 
 export const hue = s => [...s].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360
 
-export const deckName = d => seriesNames[d.series] || d.series.toUpperCase()
+// Chinese series titles (my best guesses from the site's URL slugs; unknown ones fall back to the English name)
+export const seriesNamesZh = {
+  uma: '赛马娘', steins: '命运石之门', bleach: '死神', gurren: '天元突破 红莲螺岩', dgray: 'D.Gray-man', monogatari: '物语系列',
+  re0: 'Re：从零开始的异世界生活', madoka: '魔法少女小圆', macross: '超时空要塞', csm: '电锯人', solo: '我独自升级', kingdom: '王者天下',
+  eva: '新世纪福音战士', arknights: '明日方舟', sakamoto: '坂本日常', kenshin: '浪客剑心', nikke: '胜利女神：妮姬', tolove: 'To LOVE-Ru',
+  kamen: '假面骑士', opm: '一拳超人', kaiju: '怪兽8号', aot: '进击的巨人', yyh: '幽游白书', sao: '刀剑神域', mha: '我的英雄学院',
+  slime: '关于我转生变成史莱姆这档事', fma: '钢之炼金术师', haikyu: '排球少年', gintama: '银魂', toriko: '美食的俘虏', drstone: '石纪元',
+  tekken: '铁拳', demon: '鬼灭之刃', hxh: '全职猎人', ba: '蔚蓝档案', shinymas: '闪耀色彩', cindemas: '偶像大师 灰姑娘女孩',
+  gakuen: '学园偶像大师', syndruality: '机战 Synduality', '100gf': '超超超超超喜欢你的100个女友',
+}
+
+export const deckName = (d, lang = 'en') => (lang === 'zh' && seriesNamesZh[d.series]) || seriesNames[d.series] || d.series.toUpperCase()
+// text used by search boxes: matches English name, Chinese name, slug and id
+export const deckSearchText = d => `${deckName(d, 'en')} ${deckName(d, 'zh')} ${d.series} ${d.id}`.toLowerCase()
 export const deckImage = d => `${imageBase}${d.id.includes('_') ? `${d.id}deck` : `${d.id}_deck`}.webp`
 export const deckLabel = d => d.id.replace('_', '.')
 
