@@ -105,6 +105,14 @@ export async function buildTierImage({ title, tiers, lang, credit }) {
         const r = Math.max(tw / img.width, th / img.height)
         const w = img.width * r, h = img.height * r
         ctx.drawImage(img, x + (tw - w) / 2, cy + (th - h) / 2, w, h)
+        // solid bar along the bottom with the IP name
+        ctx.font = `700 10px ${FONT}`
+        const nameLines = wrap(ctx, deckName(d, lang), tw - 8).slice(0, 2)
+        const barH = nameLines.length * 12 + 6
+        ctx.fillStyle = 'rgba(0,0,0,.82)'; ctx.fillRect(x, cy + th - barH, tw, barH)
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'
+        nameLines.forEach((ln, j) => ctx.fillText(ln, x + tw / 2, cy + th - barH + 9 + j * 12))
+        ctx.textAlign = 'left'
       } else {
         ctx.fillStyle = '#fff'; ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'center'
         const nl = wrap(ctx, deckName(d, lang), tw - 10).slice(0, 5)

@@ -15,12 +15,15 @@ function Face({ d, dragging }) {
   return (
     <div
       title={`${deckName(d, lang)} #${deckLabel(d)}`}
-      className={`relative grid aspect-[3/4] w-[68px] flex-none place-items-center overflow-hidden rounded-lg border border-line p-1 text-center text-[10px] leading-tight font-bold break-words text-white select-none ${dragging ? 'shadow-xl shadow-black/60 ring-2 ring-accent2' : ''}`}
+      className={`relative grid aspect-[3/4] w-[76px] flex-none place-items-center overflow-hidden rounded-lg border border-line p-1 text-center text-[10px] leading-tight font-bold break-words text-white select-none ${dragging ? 'shadow-xl shadow-black/60 ring-2 ring-accent2' : ''}`}
       style={{ background: `hsl(${hue(d.series)} 45% 30%)` }}
     >
       {/* pointer-events-none: a long press on the image must not open the phone's "save image" menu, which cancels the drag */}
       {!broken && <img src={deckImage(d)} alt="" draggable={false} loading="lazy" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover" />}
-      <span>{deckName(d, lang)}</span>
+      {/* no picture: name fills the tile. With a picture: a solid bar along the bottom shows the IP name */}
+      {broken
+        ? <span>{deckName(d, lang)}</span>
+        : <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/80 px-1 py-0.5 text-[9px] leading-[1.15] font-bold text-white">{deckName(d, lang)}</span>}
     </div>
   )
 }
@@ -97,9 +100,10 @@ function TierRow({ tier, index, count, onChange, onMove, onRemove }) {
   return (
     <div className="grid grid-cols-[120px_1fr] overflow-hidden rounded-xl border border-line bg-panel max-sm:grid-cols-[84px_1fr]">
       <div className="relative flex flex-col justify-between gap-2 p-2.5" style={{ background: tier.color }}>
-        <input
-          value={tier.name} onChange={e => onChange({ name: e.target.value })} aria-label={t('maker.tierName')} maxLength={24}
-          className="w-full rounded bg-black/20 px-1.5 py-1 text-sm font-bold text-white outline-none placeholder:text-white/60 focus:bg-black/35"
+        <textarea
+          value={tier.name} onChange={e => onChange({ name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
+          aria-label={t('maker.tierName')} maxLength={24} rows={2}
+          className="w-full resize-none rounded bg-black/20 px-1.5 py-1 text-sm leading-tight font-bold text-white outline-none placeholder:text-white/60 focus:bg-black/35"
         />
         <div className="flex flex-wrap gap-1">
           <button className={btn} onClick={() => onMove(-1)} disabled={index === 0} aria-label={t('maker.up')}>↑</button>
@@ -127,7 +131,7 @@ function TierRow({ tier, index, count, onChange, onMove, onRemove }) {
 // ---------- the page ----------
 export default function TierMaker() {
   const { t, lang } = useLang()
-  const [store, setStore] = useState(() => loadStore(t('maker.defaultName', { n: 1 })))
+  const [store, setStore] = useState(() => loadStore(t('maker.defaultName', { n: 1 }), x => t(`tier.${x.id}.short`)))
   const [query, setQuery] = useState('')
   const [activeKey, setActiveKey] = useState(null) // deck being dragged
   const [menuKey, setMenuKey] = useState(null)     // deck whose "Move to…" menu is open

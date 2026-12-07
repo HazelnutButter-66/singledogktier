@@ -48,8 +48,8 @@ export const findContainer = (state, key) => {
 }
 
 // drop unknown decks, and put any deck that went missing back in the pool
-const sanitize = s => {
-  if (!s || !Array.isArray(s.tiers) || !Array.isArray(s.pool)) return fromCurrent()
+const sanitize = (s, label) => {
+  if (!s || !Array.isArray(s.tiers) || !Array.isArray(s.pool)) return fromCurrent(label)
   const seen = new Set()
   const clean = list => (Array.isArray(list) ? list : []).filter(k => deckByKey[k] && !seen.has(k) && seen.add(k))
   const tiers = s.tiers.map(t => ({ id: t.id || newTierId(), name: String(t.name ?? ''), color: t.color || '#94a3b8', items: clean(t.items) }))
@@ -63,7 +63,7 @@ const STORE_KEY = 'singledogk-tiermaker-v2'
 export const newListId = () => `list-${Date.now().toString(36)}-${counter++}`
 export const makeList = (name, base) => ({ id: newListId(), name, ...base })
 
-export const loadStore = (firstName = 'List 1') => {
+export const loadStore = (firstName = 'List 1', label) => {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY))
     if (s && Array.isArray(s.lists) && s.lists.length) {
@@ -73,7 +73,7 @@ export const loadStore = (firstName = 'List 1') => {
   } catch { /* fall through to a fresh store */ }
   // first visit, or an older single-list save: keep that list as the first one
   let base
-  try { base = sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY))) } catch { base = fromCurrent() }
+  try { base = sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY)), label) } catch { base = fromCurrent(label) }
   const first = makeList(firstName, base)
   return { lists: [first], activeId: first.id }
 }
