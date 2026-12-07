@@ -1,5 +1,5 @@
 import data from '../data/decks.json'
-import { allDecks, deckByKey, tierColors } from './decks'
+import { allDecks, deckByKey, deckLabel, deckName, tierColors } from './decks'
 
 const STORAGE_KEY = 'singledogk-tiermaker-v1'
 let counter = 0
@@ -56,6 +56,33 @@ const sanitize = (s, label) => {
   const pool = clean(s.pool)
   allDecks.forEach(d => { if (!seen.has(d.key)) pool.push(d.key) })
   return { tiers, pool }
+}
+
+// ---- import a downloaded JSON file ----
+// a deck entry is { key: "steins:422", name: "…" } (new files), a plain key string, or the older text form "Steins;Gate #422"
+const OLD_FORM = /^(.*) #(\S+)$/
+const resolveDeck = entry => {
+  const raw = typeof entry === 'string' ? entry : entry?.key
+  if (typeof raw === 'string' && deckByKey[raw]) return raw
+  const text = typeof entry === 'string' ? entry : entry?.name
+  const m = typeof text === 'string' ? OLD_FORM.exec(text) : null
+  if (!m) return null
+  const hit = allDecks.find(d => deckLabel(d) === m[2] && (deckName(d, 'en') === m[1] || deckName(d, 'zh') === m[1]))
+  return hit ? hit.key : null
+}
+
+// throws if the text is not a tier list file; unknown decks are skipped, decks that are not listed go back to the pool
+export const parseImport = text => {
+  const j = JSON.parse(text)
+  if (!j || !Array.isArray(j.tiers)) throw new Error('not a tier list file')
+  const tiers = j.tiers.slice(0, 50).map(t => ({
+    id: newTierId(),
+    name: String(t?.name ?? '').slice(0, 24),
+    color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#94a3b8',
+    items: (Array.isArray(t?.decks) ? t.decks : []).map(resolveDeck).filter(Boolean),
+  }))
+  const avatar = typeof j.avatar === 'string' && j.avatar.startsWith('data:image/') && j.avatar.length < 400000 ? j.avatar : ''
+  return { name: String(j.name || '').slice(0, 40), avatar, ...sanitize({ tiers, pool: [] }) }
 }
 
 // ---- several saved lists ("versions") ----

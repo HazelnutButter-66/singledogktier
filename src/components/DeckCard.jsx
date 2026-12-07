@@ -9,12 +9,12 @@ export default function DeckCard({ deck, name, imageBase, style }) {
   const stem = deck.id.includes('_') ? `${deck.id}deck` : `${deck.id}_deck`
   const id = deck.id.replace('_', '.')
   return (
-    <a href="#" className={`overflow-hidden rounded-xl border border-line bg-panel2 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/40 ${style.hover}`}>
+    <a href="#" data-series={deck.series} className={`group overflow-hidden rounded-xl border border-line bg-panel2 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/50`}>
       <div className="relative grid aspect-[3/4] place-items-center overflow-hidden p-2 text-center text-sm leading-tight sm:p-2.5 sm:text-base font-bold break-words text-white"
            style={{ background: `hsl(${hue(deck.series)} 45% 30%)` }}>
         {!broken && (
           <img src={`${import.meta.env.BASE_URL}decks/${stem}.webp`} alt={`${name} ${id}`} loading="lazy" onError={() => setBroken(true)}
-               className="absolute inset-0 size-full object-cover" />
+               className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-110" />
         )}
         <span>{name}</span>
       </div>

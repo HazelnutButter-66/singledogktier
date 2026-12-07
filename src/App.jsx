@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Toolbar from './components/Toolbar'
 import TierSection from './components/TierSection'
+import SeriesHover from './components/SeriesHover'
 import { deckSearchText } from './utils/decks'
 import { useLang } from './i18n'
 
@@ -37,11 +38,11 @@ export default function App() {
         <>
           <Hero updated={updated} version={version} total={total} tierCount={tiers.length} />
           <Toolbar query={query} setQuery={setQuery} tiers={tiers.slice(0, -1)} active={active} setActive={setActive} />
-          <main className="mx-auto max-w-6xl px-5">
+          <SeriesHover className="mx-auto block max-w-6xl px-5">
             {visible.length
               ? visible.map(({ tier, decks }) => <TierSection key={tier.id} tier={tier} decks={decks} imageBase={imageBase} />)
               : <p className="p-10 text-center text-mute">{t('list.empty')}</p>}
-          </main>
+          </SeriesHover>
         </>
       )}
       <footer className="border-t border-line py-6 text-sm text-mute">

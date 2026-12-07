@@ -62,7 +62,9 @@ export async function buildTierImage({ title, tiers, lang, credit, avatar }) {
     return { ...t, h: Math.max(112, lines * (th + gap) + gap) }
   })
   const H = titleH + rows.reduce((a, r) => a + r.h + 6, 0) + footH
-  const scale = H * 2 > 16000 ? 1 : 2 // keep the canvas inside browser limits
+  // keep the canvas small enough for phones (iOS Safari gives up around 16 million pixels) and the PNG a sensible size
+  let scale = 2
+  while (scale > 1 && W * scale * H * scale > 12e6) scale -= 0.25
 
   const canvas = document.createElement('canvas')
   canvas.width = W * scale

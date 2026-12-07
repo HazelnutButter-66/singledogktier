@@ -32,4 +32,5 @@ export const deckLabel = d => d.id.replace('_', '.')
 
 // flat list of every deck with a unique key
 export const allDecks = data.tiers.flatMap(t => t.decks.map(d => ({ ...d, key: `${d.series}:${d.id}` })))
-export const deckByKey = Object.fromEntries(allDecks.map(d => [d.key, d]))
+// no prototype, so look-ups of names like "constructor" or "__proto__" (e.g. from an imported file) find nothing
+export const deckByKey = Object.assign(Object.create(null), Object.fromEntries(allDecks.map(d => [d.key, d])))

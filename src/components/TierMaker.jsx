@@ -6,7 +6,8 @@ import {
 import { deckByKey, deckImage, deckName, deckLabel, deckSearchText, hue, palette } from '../utils/decks'
 import { useLang } from '../i18n'
 import { buildTierImage } from '../utils/exportImage'
-import { blank, fromCurrent, findContainer, loadStore, makeList, moveDeck, newTierId, saveStore } from '../utils/makerState'
+import SeriesHover from './SeriesHover'
+import { blank, fromCurrent, findContainer, loadStore, makeList, moveDeck, newTierId, parseImport, saveStore } from '../utils/makerState'
 
 // ---------- one deck thumbnail (draggable, and a drop target so items can be reordered) ----------
 function Face({ d, dragging }) {
@@ -19,11 +20,11 @@ function Face({ d, dragging }) {
       style={{ background: `hsl(${hue(d.series)} 45% 30%)` }}
     >
       {/* pointer-events-none: a long press on the image must not open the phone's "save image" menu, which cancels the drag */}
-      {!broken && <img src={deckImage(d)} alt="" draggable={false} loading="lazy" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover" />}
+      {!broken && <img src={deckImage(d)} alt="" draggable={false} loading="lazy" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-110" />}
       {/* no picture: name fills the tile. With a picture: a solid bar along the bottom shows the IP name */}
       {broken
         ? <span>{deckName(d, lang)}</span>
-        : <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/80 px-0.5 py-0.5 text-[8px] leading-[1.15] sm:px-1 sm:text-[9px] font-bold text-white">{deckName(d, lang)}</span>}
+        : <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/80 px-0.5 py-0.5 text-[8px] transition-colors group-hover:bg-accent2 group-hover:text-[#06222a] leading-[1.15] sm:px-1 sm:text-[9px] font-bold text-white">{deckName(d, lang)}</span>}
     </div>
   )
 }
@@ -41,7 +42,8 @@ function Thumb({ d }) {
       {...drag.listeners} {...drag.attributes}
       onClick={() => open(d.key)}
       onContextMenu={e => { e.preventDefault(); open(d.key) }}
-      className={`cursor-pointer rounded-lg select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${drag.isDragging ? 'opacity-30' : ''} ${drop.isOver && !drag.isDragging ? 'outline-2 outline-accent2' : ''}`}
+      data-series={d.series}
+      className={`group cursor-pointer rounded-lg transition duration-150 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/50 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${drag.isDragging ? 'opacity-30' : ''} ${drop.isOver && !drag.isDragging ? 'outline-2 outline-accent2' : ''}`}
     >
       <Face d={d} />
     </div>
@@ -224,10 +226,27 @@ export default function TierMaker() {
     img.src = url
   }
 
+  // load a downloaded file back in, as a new list (it never overwrites the list you are editing)
+  const importFile = async e => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('too big')
+      const { name, ...base } = parseImport(await file.text())
+      addList(base, name || file.name.replace(/\.json$/i, '') || nextName())
+    } catch {
+      alert(t('maker.importBad'))
+    }
+  }
+
   const download = () => {
+    // `key` is what Import reads back; `name` is only there so a person can read the file
     const out = {
+      app: 'singledogk-tierlist', version: 1,
       name: active.name,
-      tiers: state.tiers.map(x => ({ name: x.name, color: x.color, decks: x.items.map(k => `${deckName(deckByKey[k], lang)} #${deckLabel(deckByKey[k])}`) })),
+      avatar: active.avatar || '',
+      tiers: state.tiers.map(x => ({ name: x.name, color: x.color, decks: x.items.map(k => ({ key: k, name: `${deckName(deckByKey[k], lang)} #${deckLabel(deckByKey[k])}` })) })),
     }
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }))
@@ -243,12 +262,17 @@ export default function TierMaker() {
     const tiers = state.tiers.filter(x => x.items.length)
     if (!tiers.length) return alert(t('maker.imgEmpty'))
     setBuilding(true)
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
     const win = window.open('', '_blank') // must open inside the click, or popup blockers stop it
+    // show a message right away: a big list takes a few seconds, and a blank tab looks broken
+    if (win) {
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(active.name)}</title></head><body style="margin:0;background:#0d0f17;color:#9aa1bb;font:16px system-ui,sans-serif;display:grid;place-items:center;height:100vh;text-align:center;padding:0 24px">${esc(t('img.building'))}</body></html>`)
+      win.document.close()
+    }
     try {
       const blob = await buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit'), avatar: active.avatar })
       const url = URL.createObjectURL(blob)
       const file = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.png`
-      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
       if (win) {
         win.document.open()
         win.document.write(`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(active.name)}</title></head>
@@ -304,12 +328,14 @@ export default function TierMaker() {
             <button className={tb} onClick={newBlank}>{t('maker.newBlank')}</button>
             <button className={tb} onClick={newOfficial}>{t('maker.newOfficial')}</button>
             <button className={`${tb} !border-accent2 text-accent2`} onClick={buildImage} disabled={building}>{building ? t('maker.building') : t('maker.buildImage')}</button>
+            {/* Download / Import JSON are hidden for now. The code (download, importFile) is still above; put these back to show them:
             <button className={tb} onClick={download}>{t('maker.download')}</button>
+            <label className={`${tb} cursor-pointer`}>{t('maker.import')}<input type="file" accept=".json,application/json" className="hidden" onChange={importFile} /></label> */}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 py-6">
+      <SeriesHover className="mx-auto block max-w-6xl px-5 py-6">
         <div className="space-y-2.5">
           {state.tiers.map((tr, i) => (
             <TierRow key={tr.id} tier={tr} index={i} count={state.tiers.length}
@@ -329,7 +355,7 @@ export default function TierMaker() {
             {!pool.length && <p className="m-auto text-sm text-mute">{state.pool.length ? t('maker.poolNoMatch') : t('maker.poolEmpty')}</p>}
           </Drop>
         </section>
-      </main>
+      </SeriesHover>
 
       <DragOverlay dropAnimation={null}>{activeKey ? <Face d={deckByKey[activeKey]} dragging /> : null}</DragOverlay>
     </DndContext>

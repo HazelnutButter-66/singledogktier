@@ -11,3 +11,6 @@
 }
 
 body { @apply bg-bg text-slate-100 antialiased; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
