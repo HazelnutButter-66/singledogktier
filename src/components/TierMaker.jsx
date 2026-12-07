@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors,
   useDraggable, useDroppable, pointerWithin, rectIntersection,
@@ -15,20 +15,27 @@ function Face({ d, dragging }) {
       className={`relative grid aspect-[3/4] w-[68px] flex-none place-items-center overflow-hidden rounded-lg border border-line p-1 text-center text-[10px] leading-tight font-bold break-words text-white select-none ${dragging ? 'shadow-xl shadow-black/60 ring-2 ring-accent2' : ''}`}
       style={{ background: `hsl(${hue(d.series)} 45% 30%)` }}
     >
-      {!broken && <img src={deckImage(d)} alt="" draggable={false} loading="lazy" onError={() => setBroken(true)} className="absolute inset-0 size-full object-cover" />}
+      {/* pointer-events-none: a long press on the image must not open the phone's "save image" menu, which cancels the drag */}
+      {!broken && <img src={deckImage(d)} alt="" draggable={false} loading="lazy" onError={() => setBroken(true)} className="pointer-events-none absolute inset-0 size-full object-cover" />}
       <span>{deckName(d)}</span>
     </div>
   )
 }
 
+// tap-to-move: tap a deck to pick it up, then tap a tier (or another deck) to drop it there. Works without dragging.
+const PickCtx = createContext({ selected: null, pick() {}, place() {} })
+
 function Thumb({ d }) {
+  const { selected, pick } = useContext(PickCtx)
   const drag = useDraggable({ id: d.key, data: { type: 'deck' } })
   const drop = useDroppable({ id: d.key, data: { type: 'deck' } })
   return (
     <div
       ref={n => { drag.setNodeRef(n); drop.setNodeRef(n) }}
       {...drag.listeners} {...drag.attributes}
-      className={`cursor-grab touch-manipulation ${drag.isDragging ? 'opacity-30' : ''} ${drop.isOver && !drag.isDragging ? 'outline-2 outline-accent2' : ''}`}
+      onClick={e => { e.stopPropagation(); pick(d.key) }}
+      onContextMenu={e => e.preventDefault()}
+      className={`cursor-grab touch-manipulation rounded-lg select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${drag.isDragging ? 'opacity-30' : ''} ${selected === d.key ? 'ring-2 ring-accent2' : ''} ${drop.isOver && !drag.isDragging ? 'outline-2 outline-accent2' : ''}`}
     >
       <Face d={d} />
     </div>
@@ -36,8 +43,14 @@ function Thumb({ d }) {
 }
 
 function Drop({ id, className, children }) {
+  const { selected, place } = useContext(PickCtx)
   const { setNodeRef, isOver } = useDroppable({ id, data: { type: 'container' } })
-  return <div ref={setNodeRef} className={`${className} ${isOver ? 'bg-accent2/10' : ''}`}>{children}</div>
+  return (
+    <div ref={setNodeRef} onClick={() => place(id)}
+      className={`${className} ${isOver ? 'bg-accent2/10' : ''} ${selected ? 'cursor-pointer hover:bg-accent2/5' : ''}`}>
+      {children}
+    </div>
+  )
 }
 
 // ---------- tier row ----------
@@ -83,8 +96,20 @@ export default function TierMaker() {
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 10 } }),
   )
+  const [selected, setSelected] = useState(null)
+  const pick = key => {
+    if (!selected) return setSelected(key)
+    if (selected === key) return setSelected(null)
+    setState(s => moveDeck(s, selected, findContainer(s, key), key))
+    setSelected(null)
+  }
+  const place = id => {
+    if (!selected) return
+    setState(s => moveDeck(s, selected, id))
+    setSelected(null)
+  }
   // prefer a deck under the pointer (insert before it), otherwise the tier/pool box
   const collision = args => {
     const hits = pointerWithin(args)
@@ -143,11 +168,13 @@ export default function TierMaker() {
   const placed = state.tiers.reduce((a, t) => a + t.items.length, 0)
 
   return (
-    <DndContext sensors={sensors} collisionDetection={collision} onDragStart={e => setActiveKey(e.active.id)} onDragEnd={onDragEnd} onDragCancel={() => setActiveKey(null)}>
+    <PickCtx.Provider value={{ selected, pick, place }}>
+    <DndContext sensors={sensors} collisionDetection={collision} onDragStart={e => { setSelected(null); setActiveKey(e.active.id) }} onDragEnd={onDragEnd} onDragCancel={() => setActiveKey(null)}>
       <header className="border-b border-line bg-panel py-10">
         <div className="mx-auto max-w-6xl px-5">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tier List <span className="text-accent2">Maker</span></h1>
           <p className="mt-2 max-w-2xl text-mute">Drag decks between tiers to build your own ranking. Rename tiers, change colors, add or remove rows. Your list is saved in this browser automatically.</p>
+          <p className="mt-1 text-sm text-accent2">{selected ? `Selected: ${deckName(deckByKey[selected])} — now tap a tier or another deck to move it (tap it again to cancel).` : 'On a phone: tap a deck, then tap a tier to move it, or press and hold a deck to drag.'}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button className={`${tb} !border-accent !bg-accent text-white`} onClick={addTier}>+ Add tier</button>
             <button className={tb} onClick={() => reset(fromCurrent, 'Replace your list with a copy of the current tier list?')}>Start from current tier list</button>
@@ -181,5 +208,6 @@ export default function TierMaker() {
 
       <DragOverlay dropAnimation={null}>{activeKey ? <Face d={deckByKey[activeKey]} dragging /> : null}</DragOverlay>
     </DndContext>
+    </PickCtx.Provider>
   )
 }
