@@ -1,0 +1,1795 @@
+{
+ "updated": "2026-12-06",
+ "version": "1.7.0",
+ "imageBase": "https://behdeck.com/webp/",
+ "seriesNames": {
+  "uma": "Uma Musume",
+  "steins": "Steins;Gate",
+  "bleach": "Bleach",
+  "gurren": "Gurren Lagann",
+  "dgray": "D.Gray-man",
+  "monogatari": "Monogatari",
+  "re0": "Re:Zero",
+  "madoka": "Madoka Magica",
+  "macross": "Macross",
+  "csm": "Chainsaw Man",
+  "solo": "Solo Leveling",
+  "kingdom": "Kingdom",
+  "eva": "Evangelion",
+  "arknights": "Arknights",
+  "sakamoto": "Sakamoto Days",
+  "kenshin": "Rurouni Kenshin",
+  "nikke": "Nikke",
+  "tolove": "To LOVE-Ru",
+  "kamen": "Kamen Rider",
+  "opm": "One Punch Man",
+  "kaiju": "Kaiju No. 8",
+  "aot": "Attack on Titan",
+  "yyh": "Yu Yu Hakusho",
+  "sao": "Sword Art Online",
+  "mha": "My Hero Academia",
+  "slime": "Tensura",
+  "fma": "Fullmetal Alchemist",
+  "haikyu": "Haikyu!!",
+  "gintama": "Gintama",
+  "toriko": "Toriko",
+  "drstone": "Dr. Stone",
+  "tekken": "Tekken",
+  "demon": "Demon Slayer",
+  "hxh": "Hunter x Hunter",
+  "ba": "Blue Archive",
+  "shinymas": "Shiny Colors",
+  "cindemas": "Cinderella Girls",
+  "gakuen": "Gakuen iDOLM@STER",
+  "syndruality": "Synduality",
+  "gamera": "Gamera",
+  "robocco": "Robocco",
+  "100gf": "100 Girlfriends"
+ },
+ "tiers": [
+  {
+   "id": "under-observation",
+   "name": "Under Observation",
+   "desc": "New / unproven",
+   "color": "t0",
+   "decks": [
+    {
+     "series": "uma",
+     "id": "439"
+    },
+    {
+     "series": "uma",
+     "id": "438"
+    },
+    {
+     "series": "uma",
+     "id": "437"
+    },
+    {
+     "series": "uma",
+     "id": "436"
+    },
+    {
+     "series": "uma",
+     "id": "435"
+    },
+    {
+     "series": "uma",
+     "id": "434"
+    }
+   ]
+  },
+  {
+   "id": "tier-1",
+   "name": "Tier 1",
+   "desc": "Dominant",
+   "color": "t1",
+   "decks": [
+    {
+     "series": "steins",
+     "id": "422"
+    },
+    {
+     "series": "bleach",
+     "id": "416"
+    },
+    {
+     "series": "gurren",
+     "id": "410"
+    },
+    {
+     "series": "msk",
+     "id": "394"
+    }
+   ]
+  },
+  {
+   "id": "tier-1-5",
+   "name": "Tier 1.5",
+   "desc": "Very strong",
+   "color": "t15",
+   "decks": [
+    {
+     "series": "dgray",
+     "id": "431"
+    },
+    {
+     "series": "dgray",
+     "id": "430"
+    },
+    {
+     "series": "monogatari",
+     "id": "428"
+    },
+    {
+     "series": "monogatari",
+     "id": "321"
+    },
+    {
+     "series": "monogatari",
+     "id": "318"
+    },
+    {
+     "series": "re0",
+     "id": "426"
+    },
+    {
+     "series": "re0",
+     "id": "308"
+    },
+    {
+     "series": "re0",
+     "id": "307"
+    },
+    {
+     "series": "re0",
+     "id": "305"
+    },
+    {
+     "series": "re0",
+     "id": "304"
+    },
+    {
+     "series": "re0",
+     "id": "303"
+    },
+    {
+     "series": "steins",
+     "id": "423"
+    },
+    {
+     "series": "steins",
+     "id": "421"
+    },
+    {
+     "series": "madoka",
+     "id": "420"
+    },
+    {
+     "series": "madoka",
+     "id": "240"
+    },
+    {
+     "series": "madoka",
+     "id": "238"
+    },
+    {
+     "series": "madoka",
+     "id": "235"
+    },
+    {
+     "series": "bleach",
+     "id": "412"
+    },
+    {
+     "series": "bleach",
+     "id": "074"
+    },
+    {
+     "series": "gurren",
+     "id": "408"
+    },
+    {
+     "series": "cindemas",
+     "id": "403"
+    },
+    {
+     "series": "macross",
+     "id": "397"
+    },
+    {
+     "series": "macross",
+     "id": "280"
+    },
+    {
+     "series": "iys",
+     "id": "388"
+    },
+    {
+     "series": "csm",
+     "id": "387"
+    },
+    {
+     "series": "csm",
+     "id": "386"
+    },
+    {
+     "series": "csm",
+     "id": "384"
+    },
+    {
+     "series": "sg",
+     "id": "381"
+    },
+    {
+     "series": "sg",
+     "id": "380"
+    },
+    {
+     "series": "solo",
+     "id": "379"
+    },
+    {
+     "series": "solo",
+     "id": "376"
+    },
+    {
+     "series": "gakuen",
+     "id": "374"
+    },
+    {
+     "series": "kingdom",
+     "id": "365"
+    },
+    {
+     "series": "kingdom",
+     "id": "363"
+    },
+    {
+     "series": "shinymas",
+     "id": "360"
+    },
+    {
+     "series": "eva",
+     "id": "334_5"
+    },
+    {
+     "series": "eva",
+     "id": "337"
+    },
+    {
+     "series": "eva",
+     "id": "336"
+    },
+    {
+     "series": "eva",
+     "id": "334"
+    },
+    {
+     "series": "arknights",
+     "id": "331"
+    },
+    {
+     "series": "sakamoto",
+     "id": "325_5"
+    },
+    {
+     "series": "sakamoto",
+     "id": "324"
+    },
+    {
+     "series": "kenshin",
+     "id": "312"
+    },
+    {
+     "series": "cgr",
+     "id": "263"
+    }
+   ]
+  },
+  {
+   "id": "tier-2",
+   "name": "Tier 2",
+   "desc": "Strong",
+   "color": "t2",
+   "decks": [
+    {
+     "series": "dgray",
+     "id": "433"
+    },
+    {
+     "series": "dgray",
+     "id": "432"
+    },
+    {
+     "series": "monogatari",
+     "id": "429"
+    },
+    {
+     "series": "monogatari",
+     "id": "323"
+    },
+    {
+     "series": "monogatari",
+     "id": "322"
+    },
+    {
+     "series": "monogatari",
+     "id": "320"
+    },
+    {
+     "series": "re0",
+     "id": "427"
+    },
+    {
+     "series": "re0",
+     "id": "306"
+    },
+    {
+     "series": "re0",
+     "id": "425"
+    },
+    {
+     "series": "steins",
+     "id": "424"
+    },
+    {
+     "series": "madoka",
+     "id": "419"
+    },
+    {
+     "series": "madoka",
+     "id": "418"
+    },
+    {
+     "series": "madoka",
+     "id": "243"
+    },
+    {
+     "series": "madoka",
+     "id": "242"
+    },
+    {
+     "series": "madoka",
+     "id": "241"
+    },
+    {
+     "series": "madoka",
+     "id": "239"
+    },
+    {
+     "series": "madoka",
+     "id": "236"
+    },
+    {
+     "series": "bleach",
+     "id": "413"
+    },
+    {
+     "series": "bleach",
+     "id": "415"
+    },
+    {
+     "series": "bleach",
+     "id": "417"
+    },
+    {
+     "series": "bleach",
+     "id": "411"
+    },
+    {
+     "series": "bleach",
+     "id": "211"
+    },
+    {
+     "series": "bleach",
+     "id": "414"
+    },
+    {
+     "series": "bleach",
+     "id": "068"
+    },
+    {
+     "series": "bleach",
+     "id": "067"
+    },
+    {
+     "series": "gurren",
+     "id": "409"
+    },
+    {
+     "series": "gurren",
+     "id": "407"
+    },
+    {
+     "series": "cindemas",
+     "id": "405"
+    },
+    {
+     "series": "cindemas",
+     "id": "404"
+    },
+    {
+     "series": "cindemas",
+     "id": "402"
+    },
+    {
+     "series": "cindemas",
+     "id": "400"
+    },
+    {
+     "series": "macross",
+     "id": "398"
+    },
+    {
+     "series": "macross",
+     "id": "396"
+    },
+    {
+     "series": "macross",
+     "id": "282"
+    },
+    {
+     "series": "macross",
+     "id": "281"
+    },
+    {
+     "series": "macross",
+     "id": "279"
+    },
+    {
+     "series": "macross",
+     "id": "278"
+    },
+    {
+     "series": "msk",
+     "id": "395"
+    },
+    {
+     "series": "msk",
+     "id": "393"
+    },
+    {
+     "series": "msk",
+     "id": "392"
+    },
+    {
+     "series": "iys",
+     "id": "391"
+    },
+    {
+     "series": "iys",
+     "id": "390"
+    },
+    {
+     "series": "iys",
+     "id": "389"
+    },
+    {
+     "series": "csm",
+     "id": "385"
+    },
+    {
+     "series": "sg",
+     "id": "383"
+    },
+    {
+     "series": "sg",
+     "id": "382"
+    },
+    {
+     "series": "solo",
+     "id": "375"
+    },
+    {
+     "series": "gakuen",
+     "id": "373"
+    },
+    {
+     "series": "gakuen",
+     "id": "209"
+    },
+    {
+     "series": "gakuen",
+     "id": "208"
+    },
+    {
+     "series": "gakuen",
+     "id": "207"
+    },
+    {
+     "series": "gakuen",
+     "id": "206"
+    },
+    {
+     "series": "cs",
+     "id": "369"
+    },
+    {
+     "series": "nikke",
+     "id": "368"
+    },
+    {
+     "series": "nikke",
+     "id": "367"
+    },
+    {
+     "series": "kingdom",
+     "id": "364"
+    },
+    {
+     "series": "kingdom",
+     "id": "362"
+    },
+    {
+     "series": "kingdom",
+     "id": "361"
+    },
+    {
+     "series": "shinymas",
+     "id": "096"
+    },
+    {
+     "series": "tyg",
+     "id": "357"
+    },
+    {
+     "series": "tyg",
+     "id": "354"
+    },
+    {
+     "series": "kgr",
+     "id": "348"
+    },
+    {
+     "series": "tolove",
+     "id": "346"
+    },
+    {
+     "series": "tolove",
+     "id": "344"
+    },
+    {
+     "series": "kamen",
+     "id": "343"
+    },
+    {
+     "series": "eva",
+     "id": "333"
+    },
+    {
+     "series": "arknights",
+     "id": "330"
+    },
+    {
+     "series": "sakamoto",
+     "id": "327"
+    },
+    {
+     "series": "sakamoto",
+     "id": "326"
+    },
+    {
+     "series": "sakamoto",
+     "id": "325"
+    },
+    {
+     "series": "kenshin",
+     "id": "316"
+    },
+    {
+     "series": "opm",
+     "id": "267"
+    },
+    {
+     "series": "cgr",
+     "id": "277"
+    },
+    {
+     "series": "slf",
+     "id": "246"
+    },
+    {
+     "series": "kaiju",
+     "id": "214"
+    },
+    {
+     "series": "kaiju",
+     "id": "213"
+    },
+    {
+     "series": "aot",
+     "id": "180"
+    },
+    {
+     "series": "aot",
+     "id": "178"
+    },
+    {
+     "series": "yyh",
+     "id": "163"
+    },
+    {
+     "series": "sao",
+     "id": "226"
+    },
+    {
+     "series": "sao",
+     "id": "225"
+    },
+    {
+     "series": "sao",
+     "id": "108"
+    },
+    {
+     "series": "mha",
+     "id": "185"
+    },
+    {
+     "series": "slime",
+     "id": "252"
+    },
+    {
+     "series": "slime",
+     "id": "250"
+    },
+    {
+     "series": "slime",
+     "id": "249"
+    },
+    {
+     "series": "slime",
+     "id": "041"
+    },
+    {
+     "series": "jjs",
+     "id": "007"
+    },
+    {
+     "series": "cgl",
+     "id": "005"
+    }
+   ]
+  },
+  {
+   "id": "tier-2-5",
+   "name": "Tier 2.5",
+   "desc": "Solid",
+   "color": "t25",
+   "decks": [
+    {
+     "series": "monogatari",
+     "id": "319"
+    },
+    {
+     "series": "bleach",
+     "id": "075"
+    },
+    {
+     "series": "bleach",
+     "id": "072"
+    },
+    {
+     "series": "bleach",
+     "id": "070"
+    },
+    {
+     "series": "cindemas",
+     "id": "406"
+    },
+    {
+     "series": "cindemas",
+     "id": "401"
+    },
+    {
+     "series": "solo",
+     "id": "378"
+    },
+    {
+     "series": "solo",
+     "id": "377"
+    },
+    {
+     "series": "cs",
+     "id": "372"
+    },
+    {
+     "series": "nikke",
+     "id": "136"
+    },
+    {
+     "series": "nikke",
+     "id": "134"
+    },
+    {
+     "series": "nikke",
+     "id": "133"
+    },
+    {
+     "series": "nikke",
+     "id": "132"
+    },
+    {
+     "series": "kingdom",
+     "id": "366"
+    },
+    {
+     "series": "shinymas",
+     "id": "031"
+    },
+    {
+     "series": "shinymas",
+     "id": "028"
+    },
+    {
+     "series": "shinymas",
+     "id": "026"
+    },
+    {
+     "series": "shinymas",
+     "id": "025"
+    },
+    {
+     "series": "tyg",
+     "id": "359"
+    },
+    {
+     "series": "tyg",
+     "id": "358"
+    },
+    {
+     "series": "tyg",
+     "id": "356"
+    },
+    {
+     "series": "tyg",
+     "id": "355"
+    },
+    {
+     "series": "tyg",
+     "id": "353"
+    },
+    {
+     "series": "kgr",
+     "id": "352"
+    },
+    {
+     "series": "kgr",
+     "id": "350"
+    },
+    {
+     "series": "tolove",
+     "id": "347"
+    },
+    {
+     "series": "kamen",
+     "id": "341"
+    },
+    {
+     "series": "kamen",
+     "id": "224"
+    },
+    {
+     "series": "kamen",
+     "id": "223"
+    },
+    {
+     "series": "kamen",
+     "id": "340_5"
+    },
+    {
+     "series": "kamen",
+     "id": "339"
+    },
+    {
+     "series": "kamen",
+     "id": "219"
+    },
+    {
+     "series": "kamen",
+     "id": "218"
+    },
+    {
+     "series": "eva",
+     "id": "338"
+    },
+    {
+     "series": "eva",
+     "id": "335"
+    },
+    {
+     "series": "arknights",
+     "id": "329"
+    },
+    {
+     "series": "arknights",
+     "id": "232"
+    },
+    {
+     "series": "arknights",
+     "id": "229"
+    },
+    {
+     "series": "sakamoto",
+     "id": "328"
+    },
+    {
+     "series": "kenshin",
+     "id": "317"
+    },
+    {
+     "series": "knk",
+     "id": "301"
+    },
+    {
+     "series": "knk",
+     "id": "299"
+    },
+    {
+     "series": "fma",
+     "id": "290"
+    },
+    {
+     "series": "2ds",
+     "id": "257"
+    },
+    {
+     "series": "slf",
+     "id": "247"
+    },
+    {
+     "series": "slf",
+     "id": "244"
+    },
+    {
+     "series": "kaiju",
+     "id": "215"
+    },
+    {
+     "series": "100gf",
+     "id": "204"
+    },
+    {
+     "series": "100gf",
+     "id": "202"
+    },
+    {
+     "series": "shy",
+     "id": "189"
+    },
+    {
+     "series": "shy",
+     "id": "188"
+    },
+    {
+     "series": "shy",
+     "id": "186"
+    },
+    {
+     "series": "aot",
+     "id": "181"
+    },
+    {
+     "series": "yyh",
+     "id": "165"
+    },
+    {
+     "series": "yyh",
+     "id": "160"
+    },
+    {
+     "series": "yyh",
+     "id": "159"
+    },
+    {
+     "series": "yyh",
+     "id": "158"
+    },
+    {
+     "series": "bc",
+     "id": "150"
+    },
+    {
+     "series": "bc",
+     "id": "148"
+    },
+    {
+     "series": "syndruality",
+     "id": "114"
+    },
+    {
+     "series": "sao",
+     "id": "109"
+    },
+    {
+     "series": "sao",
+     "id": "105"
+    },
+    {
+     "series": "drstone",
+     "id": "099"
+    },
+    {
+     "series": "gintama",
+     "id": "062"
+    },
+    {
+     "series": "mha",
+     "id": "210"
+    },
+    {
+     "series": "slime",
+     "id": "039"
+    },
+    {
+     "series": "slime",
+     "id": "038"
+    },
+    {
+     "series": "demon",
+     "id": "022"
+    },
+    {
+     "series": "demon",
+     "id": "019"
+    },
+    {
+     "series": "hxh",
+     "id": "018"
+    },
+    {
+     "series": "jjs",
+     "id": "012"
+    },
+    {
+     "series": "jjs",
+     "id": "147"
+    },
+    {
+     "series": "jjs",
+     "id": "008"
+    },
+    {
+     "series": "cgl",
+     "id": "001"
+    },
+    {
+     "series": "cgl",
+     "id": "003"
+    }
+   ]
+  },
+  {
+   "id": "tier-3",
+   "name": "Tier 3",
+   "desc": "Playable",
+   "color": "t3",
+   "decks": [
+    {
+     "series": "bleach",
+     "id": "192"
+    },
+    {
+     "series": "bleach",
+     "id": "071"
+    },
+    {
+     "series": "macross",
+     "id": "399"
+    },
+    {
+     "series": "macross",
+     "id": "283"
+    },
+    {
+     "series": "cs",
+     "id": "371"
+    },
+    {
+     "series": "cs",
+     "id": "370"
+    },
+    {
+     "series": "nikke",
+     "id": "137"
+    },
+    {
+     "series": "nikke",
+     "id": "135"
+    },
+    {
+     "series": "shinymas",
+     "id": "097"
+    },
+    {
+     "series": "shinymas",
+     "id": "030"
+    },
+    {
+     "series": "shinymas",
+     "id": "029"
+    },
+    {
+     "series": "shinymas",
+     "id": "027"
+    },
+    {
+     "series": "kgr",
+     "id": "351"
+    },
+    {
+     "series": "kgr",
+     "id": "349"
+    },
+    {
+     "series": "tolove",
+     "id": "347_5"
+    },
+    {
+     "series": "tolove",
+     "id": "345"
+    },
+    {
+     "series": "kamen",
+     "id": "342"
+    },
+    {
+     "series": "kamen",
+     "id": "340"
+    },
+    {
+     "series": "kamen",
+     "id": "221"
+    },
+    {
+     "series": "arknights",
+     "id": "234"
+    },
+    {
+     "series": "arknights",
+     "id": "230"
+    },
+    {
+     "series": "arknights",
+     "id": "228"
+    },
+    {
+     "series": "kenshin",
+     "id": "315"
+    },
+    {
+     "series": "kenshin",
+     "id": "314"
+    },
+    {
+     "series": "kenshin",
+     "id": "313"
+    },
+    {
+     "series": "knk",
+     "id": "302"
+    },
+    {
+     "series": "knk",
+     "id": "300"
+    },
+    {
+     "series": "wb",
+     "id": "294"
+    },
+    {
+     "series": "wb",
+     "id": "293"
+    },
+    {
+     "series": "wb",
+     "id": "292"
+    },
+    {
+     "series": "wb",
+     "id": "291"
+    },
+    {
+     "series": "fma",
+     "id": "289"
+    },
+    {
+     "series": "fma",
+     "id": "288"
+    },
+    {
+     "series": "fma",
+     "id": "286"
+    },
+    {
+     "series": "fma",
+     "id": "285"
+    },
+    {
+     "series": "fma",
+     "id": "284"
+    },
+    {
+     "series": "opm",
+     "id": "270"
+    },
+    {
+     "series": "opm",
+     "id": "269"
+    },
+    {
+     "series": "opm",
+     "id": "266"
+    },
+    {
+     "series": "opm",
+     "id": "265"
+    },
+    {
+     "series": "cgr",
+     "id": "262"
+    },
+    {
+     "series": "2ds",
+     "id": "255"
+    },
+    {
+     "series": "2ds",
+     "id": "256"
+    },
+    {
+     "series": "2ds",
+     "id": "253"
+    },
+    {
+     "series": "slf",
+     "id": "248"
+    },
+    {
+     "series": "slf",
+     "id": "245"
+    },
+    {
+     "series": "kaiju",
+     "id": "212"
+    },
+    {
+     "series": "100gf",
+     "id": "200"
+    },
+    {
+     "series": "100gf",
+     "id": "199"
+    },
+    {
+     "series": "udul",
+     "id": "198"
+    },
+    {
+     "series": "udul",
+     "id": "197"
+    },
+    {
+     "series": "udul",
+     "id": "195"
+    },
+    {
+     "series": "udul",
+     "id": "194"
+    },
+    {
+     "series": "shy",
+     "id": "191"
+    },
+    {
+     "series": "shy",
+     "id": "190"
+    },
+    {
+     "series": "shy",
+     "id": "187"
+    },
+    {
+     "series": "aot",
+     "id": "310"
+    },
+    {
+     "series": "aot",
+     "id": "309"
+    },
+    {
+     "series": "aot",
+     "id": "311"
+    },
+    {
+     "series": "aot",
+     "id": "182"
+    },
+    {
+     "series": "aot",
+     "id": "179"
+    },
+    {
+     "series": "aot",
+     "id": "177"
+    },
+    {
+     "series": "gamera",
+     "id": "173"
+    },
+    {
+     "series": "gamera",
+     "id": "172"
+    },
+    {
+     "series": "gamera",
+     "id": "170"
+    },
+    {
+     "series": "yyh",
+     "id": "164"
+    },
+    {
+     "series": "yyh",
+     "id": "161"
+    },
+    {
+     "series": "yyh",
+     "id": "157"
+    },
+    {
+     "series": "bc",
+     "id": "155"
+    },
+    {
+     "series": "bc",
+     "id": "154"
+    },
+    {
+     "series": "bc",
+     "id": "152"
+    },
+    {
+     "series": "bc",
+     "id": "149"
+    },
+    {
+     "series": "haikyu",
+     "id": "143"
+    },
+    {
+     "series": "haikyu",
+     "id": "142"
+    },
+    {
+     "series": "syndruality",
+     "id": "122"
+    },
+    {
+     "series": "syndruality",
+     "id": "120"
+    },
+    {
+     "series": "syndruality",
+     "id": "116"
+    },
+    {
+     "series": "sao",
+     "id": "112"
+    },
+    {
+     "series": "sao",
+     "id": "111"
+    },
+    {
+     "series": "gintama",
+     "id": "060"
+    },
+    {
+     "series": "mha",
+     "id": "047"
+    },
+    {
+     "series": "slime",
+     "id": "251"
+    },
+    {
+     "series": "slime",
+     "id": "040"
+    },
+    {
+     "series": "toa",
+     "id": "034"
+    },
+    {
+     "series": "toa",
+     "id": "032"
+    },
+    {
+     "series": "demon",
+     "id": "166"
+    }
+   ]
+  },
+  {
+   "id": "tier-4",
+   "name": "Tier 4",
+   "desc": "Weak",
+   "color": "t4",
+   "decks": [
+    {
+     "series": "nikke",
+     "id": "205"
+    },
+    {
+     "series": "arknights",
+     "id": "332"
+    },
+    {
+     "series": "arknights",
+     "id": "233"
+    },
+    {
+     "series": "arknights",
+     "id": "227"
+    },
+    {
+     "series": "fma",
+     "id": "287"
+    },
+    {
+     "series": "cgr",
+     "id": "261"
+    },
+    {
+     "series": "cgr",
+     "id": "260"
+    },
+    {
+     "series": "2ds",
+     "id": "254"
+    },
+    {
+     "series": "kaiju",
+     "id": "216"
+    },
+    {
+     "series": "100gf",
+     "id": "203"
+    },
+    {
+     "series": "aot",
+     "id": "183"
+    },
+    {
+     "series": "gamera",
+     "id": "174"
+    },
+    {
+     "series": "gamera",
+     "id": "171"
+    },
+    {
+     "series": "yyh",
+     "id": "162"
+    },
+    {
+     "series": "bc",
+     "id": "151"
+    },
+    {
+     "series": "haikyu",
+     "id": "141"
+    },
+    {
+     "series": "haikyu",
+     "id": "139"
+    },
+    {
+     "series": "haikyu",
+     "id": "138"
+    },
+    {
+     "series": "toriko",
+     "id": "131"
+    },
+    {
+     "series": "toriko",
+     "id": "130"
+    },
+    {
+     "series": "toriko",
+     "id": "129"
+    },
+    {
+     "series": "toriko",
+     "id": "127"
+    },
+    {
+     "series": "toriko",
+     "id": "126"
+    },
+    {
+     "series": "toriko",
+     "id": "123"
+    },
+    {
+     "series": "syndruality",
+     "id": "121"
+    },
+    {
+     "series": "syndruality",
+     "id": "119"
+    },
+    {
+     "series": "syndruality",
+     "id": "118"
+    },
+    {
+     "series": "syndruality",
+     "id": "117"
+    },
+    {
+     "series": "syndruality",
+     "id": "115"
+    },
+    {
+     "series": "sao",
+     "id": "113"
+    },
+    {
+     "series": "sao",
+     "id": "107"
+    },
+    {
+     "series": "sao",
+     "id": "106"
+    },
+    {
+     "series": "drstone",
+     "id": "103"
+    },
+    {
+     "series": "drstone",
+     "id": "102"
+    },
+    {
+     "series": "drstone",
+     "id": "100"
+    },
+    {
+     "series": "tekken",
+     "id": "089"
+    },
+    {
+     "series": "tekken",
+     "id": "088"
+    },
+    {
+     "series": "tekken",
+     "id": "087"
+    },
+    {
+     "series": "tekken",
+     "id": "085"
+    },
+    {
+     "series": "bl",
+     "id": "083"
+    },
+    {
+     "series": "bl",
+     "id": "082"
+    },
+    {
+     "series": "bl",
+     "id": "081"
+    },
+    {
+     "series": "bl",
+     "id": "080"
+    },
+    {
+     "series": "bl",
+     "id": "077"
+    },
+    {
+     "series": "bl",
+     "id": "076"
+    },
+    {
+     "series": "gintama",
+     "id": "066"
+    },
+    {
+     "series": "gintama",
+     "id": "063"
+    },
+    {
+     "series": "gintama",
+     "id": "064"
+    },
+    {
+     "series": "gintama",
+     "id": "061"
+    },
+    {
+     "series": "mha",
+     "id": "184"
+    },
+    {
+     "series": "mha",
+     "id": "052"
+    },
+    {
+     "series": "mha",
+     "id": "050"
+    },
+    {
+     "series": "mha",
+     "id": "049"
+    },
+    {
+     "series": "mha",
+     "id": "048"
+    },
+    {
+     "series": "mha",
+     "id": "046"
+    },
+    {
+     "series": "mha",
+     "id": "045"
+    },
+    {
+     "series": "mha",
+     "id": "044"
+    },
+    {
+     "series": "robocco",
+     "id": "057"
+    },
+    {
+     "series": "robocco",
+     "id": "056"
+    },
+    {
+     "series": "robocco",
+     "id": "055"
+    },
+    {
+     "series": "robocco",
+     "id": "054"
+    },
+    {
+     "series": "slime",
+     "id": "043"
+    },
+    {
+     "series": "slime",
+     "id": "042"
+    },
+    {
+     "series": "toa",
+     "id": "037"
+    },
+    {
+     "series": "toa",
+     "id": "036"
+    },
+    {
+     "series": "toa",
+     "id": "033"
+    },
+    {
+     "series": "demon",
+     "id": "169"
+    },
+    {
+     "series": "demon",
+     "id": "168"
+    },
+    {
+     "series": "demon",
+     "id": "167"
+    },
+    {
+     "series": "demon",
+     "id": "024"
+    },
+    {
+     "series": "demon",
+     "id": "023"
+    },
+    {
+     "series": "demon",
+     "id": "176"
+    },
+    {
+     "series": "demon",
+     "id": "021"
+    },
+    {
+     "series": "hxh",
+     "id": "091"
+    },
+    {
+     "series": "hxh",
+     "id": "016"
+    },
+    {
+     "series": "hxh",
+     "id": "015"
+    },
+    {
+     "series": "hxh",
+     "id": "014"
+    },
+    {
+     "series": "hxh",
+     "id": "013"
+    },
+    {
+     "series": "jjs",
+     "id": "146"
+    },
+    {
+     "series": "jjs",
+     "id": "145"
+    },
+    {
+     "series": "jjs",
+     "id": "144"
+    },
+    {
+     "series": "jjs",
+     "id": "011"
+    },
+    {
+     "series": "jjs",
+     "id": "010"
+    },
+    {
+     "series": "jjs",
+     "id": "009"
+    },
+    {
+     "series": "cgl",
+     "id": "095"
+    },
+    {
+     "series": "cgl",
+     "id": "094"
+    },
+    {
+     "series": "cgl",
+     "id": "093"
+    },
+    {
+     "series": "cgl",
+     "id": "006"
+    },
+    {
+     "series": "cgl",
+     "id": "004"
+    }
+   ]
+  },
+  {
+   "id": "tier-5",
+   "name": "Tier 5",
+   "desc": "Niche",
+   "color": "t5",
+   "decks": [
+    {
+     "series": "kamen",
+     "id": "222"
+    },
+    {
+     "series": "opm",
+     "id": "268"
+    },
+    {
+     "series": "gamera",
+     "id": "175"
+    },
+    {
+     "series": "haikyu",
+     "id": "140"
+    },
+    {
+     "series": "toriko",
+     "id": "128"
+    },
+    {
+     "series": "toriko",
+     "id": "124"
+    },
+    {
+     "series": "drstone",
+     "id": "101"
+    },
+    {
+     "series": "drstone",
+     "id": "098"
+    },
+    {
+     "series": "tekken",
+     "id": "090"
+    },
+    {
+     "series": "tekken",
+     "id": "086"
+    },
+    {
+     "series": "gintama",
+     "id": "065"
+    },
+    {
+     "series": "mha",
+     "id": "053"
+    },
+    {
+     "series": "robocco",
+     "id": "059"
+    },
+    {
+     "series": "robocco",
+     "id": "058"
+    },
+    {
+     "series": "toa",
+     "id": "035"
+    },
+    {
+     "series": "demon",
+     "id": "020"
+    },
+    {
+     "series": "hxh",
+     "id": "092"
+    },
+    {
+     "series": "hxh",
+     "id": "017"
+    },
+    {
+     "series": "cgl",
+     "id": "002"
+    }
+   ]
+  },
+  {
+   "id": "not-released-in-asia",
+   "name": "Not Released in Asia",
+   "desc": "Preview",
+   "color": "t0",
+   "decks": [
+    {
+     "series": "ba",
+     "id": "S006"
+    },
+    {
+     "series": "ba",
+     "id": "S005"
+    },
+    {
+     "series": "ba",
+     "id": "S004"
+    },
+    {
+     "series": "ba",
+     "id": "S003"
+    },
+    {
+     "series": "ba",
+     "id": "S002"
+    },
+    {
+     "series": "ba",
+     "id": "S001"
+    }
+   ]
+  }
+ ]
+}

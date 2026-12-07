@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0d0f17;
+  --color-panel: #161926;
+  --color-panel2: #1d2132;
+  --color-line: #2a2f45;
+  --color-mute: #9aa1bb;
+  --color-accent: #7c5cff;
+  --color-accent2: #22d3ee;
+}
+
+body { @apply bg-bg text-slate-100 antialiased; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
