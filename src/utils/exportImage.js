@@ -51,8 +51,21 @@ const textOn = hex => {
 
 const roundRect = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
 
-export async function buildTierImage({ title, tiers, lang, credit, avatar }) {
-  const W = 1200, pad = 24, labelW = 170, gap = 8, tw = 84, th = 112, titleH = 84, footH = 52
+// round picture, cover-fitted and centred on (cx, cy)
+function drawCircle(ctx, img, cx, cy, d) {
+  ctx.save()
+  ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.clip()
+  const r = Math.max(d / img.width, d / img.height)
+  ctx.drawImage(img, cx - (img.width * r) / 2, cy - (img.height * r) / 2 - d * 0.04, img.width * r, img.height * r)
+  ctx.restore()
+}
+
+// banner = wide cover picture (fixed 1200 x 450); avatar = round profile picture on the left. Either, both, or neither.
+export async function buildTierImage({ title, tiers, lang, credit, avatar, banner }) {
+  const W = 1200, pad = 24, labelW = 170, gap = 8, tw = 84, th = 112, footH = 52
+  const [bn, pf] = await Promise.all([banner ? loadImage(banner) : null, avatar ? loadImage(avatar) : null])
+  const bannerH = bn ? 450 : 0
+  const titleH = bn ? bannerH + 8 : pf ? 128 : 84
   const rowInner = W - pad * 2 - labelW - 16
   const cols = Math.max(1, Math.floor((rowInner + gap) / (tw + gap)))
 
@@ -79,23 +92,46 @@ export async function buildTierImage({ title, tiers, lang, credit, avatar }) {
 
   // background + title
   ctx.fillStyle = '#0d0f17'; ctx.fillRect(0, 0, W, H)
-  let titleX = pad
-  const av = avatar ? await loadImage(avatar) : null
-  if (av) {
-    // round profile picture to the left of the title
-    const d = 60, ax = pad, ay = (titleH - d) / 2 + 2
-    ctx.save()
-    ctx.beginPath(); ctx.arc(ax + d / 2, ay + d / 2, d / 2, 0, Math.PI * 2); ctx.clip()
-    const r = Math.max(d / av.width, d / av.height)
-    ctx.drawImage(av, ax + (d - av.width * r) / 2, ay + (d - av.height * r) / 2, av.width * r, av.height * r)
+  ctx.textBaseline = 'middle'
+  if (bn) {
+    // the banner fills the top edge to edge and fades into the page background, so its lower edge is hidden
+    const k = Math.max(W / bn.width, bannerH / bn.height) // cover-fit, keeping the upper part (faces) in view
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, bannerH); ctx.clip()
+    ctx.drawImage(bn, (W - bn.width * k) / 2, (bannerH - bn.height * k) * 0.25, bn.width * k, bn.height * k)
     ctx.restore()
-    ctx.strokeStyle = '#2a2f45'; ctx.lineWidth = 2
-    ctx.beginPath(); ctx.arc(ax + d / 2, ay + d / 2, d / 2, 0, Math.PI * 2); ctx.stroke()
-    titleX = pad + d + 16
+    const fade = ctx.createLinearGradient(0, bannerH * 0.4, 0, bannerH)
+    fade.addColorStop(0, 'rgba(13,15,23,0)')
+    fade.addColorStop(0.55, 'rgba(13,15,23,.88)')
+    fade.addColorStop(1, 'rgba(13,15,23,1)')
+    ctx.fillStyle = fade; ctx.fillRect(0, bannerH * 0.4, W, bannerH * 0.6 + 1)
+    if (pf) {
+      // profile circle at the left, name and site line to its right
+      const d = 150, cx = pad + 28 + d / 2, cy = bannerH - 108
+      drawCircle(ctx, pf, cx, cy, d)
+      const tx = cx + d / 2 + 34
+      ctx.textAlign = 'left'
+      ctx.fillStyle = '#ffffff'; ctx.font = `800 54px ${FONT}`
+      ctx.fillText(title, tx, cy - 20, W - tx - pad)
+      ctx.fillStyle = '#cbd5e1'; ctx.font = `600 22px ${FONT}`
+      ctx.fillText(credit, tx, cy + 36, W - tx - pad)
+    } else {
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#ffffff'; ctx.font = `800 56px ${FONT}`
+      ctx.fillText(title, W / 2, bannerH - 92, W - 80)
+      ctx.fillStyle = '#cbd5e1'; ctx.font = `600 22px ${FONT}`
+      ctx.fillText(credit, W / 2, bannerH - 40, W - 80)
+      ctx.textAlign = 'left'
+    }
+  } else if (pf) {
+    // no banner: a header row with the round picture on the left and the title beside it
+    const d = 92, cx = pad + 10 + d / 2
+    drawCircle(ctx, pf, cx, titleH / 2, d)
+    ctx.fillStyle = '#ffffff'; ctx.font = `800 40px ${FONT}`; ctx.textAlign = 'left'
+    ctx.fillText(title, cx + d / 2 + 28, titleH / 2 + 2, W - cx - d / 2 - 28 - pad)
+  } else {
+    ctx.fillStyle = '#ffffff'; ctx.font = `800 34px ${FONT}`
+    ctx.fillText(title, pad, titleH / 2 + 4, W - pad * 2)
   }
-  ctx.fillStyle = '#ffffff'; ctx.font = `800 34px ${FONT}`; ctx.textBaseline = 'middle'
-  ctx.fillText(title, titleX, titleH / 2 + 4, W - titleX - pad)
-
   let y = titleH
   for (const row of rows) {
     // row background + colored label

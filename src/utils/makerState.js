@@ -81,8 +81,9 @@ export const parseImport = text => {
     color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#94a3b8',
     items: (Array.isArray(t?.decks) ? t.decks : []).map(resolveDeck).filter(Boolean),
   }))
-  const avatar = typeof j.avatar === 'string' && j.avatar.startsWith('data:image/') && j.avatar.length < 400000 ? j.avatar : ''
-  return { name: String(j.name || '').slice(0, 40), avatar, ...sanitize({ tiers, pool: [] }) }
+  const avatar = typeof j.avatar === 'string' && j.avatar.startsWith('data:image/') && j.avatar.length < 1500000 ? j.avatar : ''
+  const banner = typeof j.banner === 'string' && j.banner.startsWith('data:image/') && j.banner.length < 1500000 ? j.banner : ''
+  return { name: String(j.name || '').slice(0, 40), avatar, banner, ...sanitize({ tiers, pool: [] }) }
 }
 
 // ---- several saved lists ("versions") ----
@@ -97,6 +98,7 @@ export const loadStore = (firstName = 'List 1', label) => {
       const lists = s.lists.map(l => ({
         id: l.id || newListId(), name: String(l.name || 'List'),
         avatar: typeof l.avatar === 'string' && l.avatar.startsWith('data:image/') ? l.avatar : '',
+        banner: typeof l.banner === 'string' && l.banner.startsWith('data:image/') ? l.banner : '',
         ...sanitize(l),
       }))
       return { lists, activeId: lists.some(l => l.id === s.activeId) ? s.activeId : lists[0].id }

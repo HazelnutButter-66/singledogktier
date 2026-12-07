@@ -5,7 +5,7 @@ export default function Hero({ updated, version, total, tierCount }) {
   const date = new Date(updated).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { day: 'numeric', month: lang === 'zh' ? 'long' : 'short', year: 'numeric' })
   return (
     <header className="border-b border-line bg-panel py-14">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="mx-auto max-w-7xl px-5">
         <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel2 px-3 py-1 text-[13px] text-mute">
           <i className="size-2 rounded-full bg-green-500" /> {t('hero.updated', { date, v: version })}
         </span>

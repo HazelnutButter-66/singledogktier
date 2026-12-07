@@ -30,6 +30,15 @@ export const deckStem = d => (d.id.includes('_') ? `${d.id}deck` : `${d.id}_deck
 export const deckImage = d => `${import.meta.env.BASE_URL}decks/${deckStem(d)}.webp`
 export const deckLabel = d => d.id.replace('_', '.')
 
+// every IP (series) with its deck count, sorted by its name in the given language
+export const seriesOptions = lang => {
+  const counts = {}
+  data.tiers.forEach(t => t.decks.forEach(d => { counts[d.series] = (counts[d.series] || 0) + 1 }))
+  return Object.keys(counts)
+    .map(slug => ({ slug, name: deckName({ series: slug }, lang), count: counts[slug] }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang === 'zh' ? 'zh-CN' : 'en'))
+}
+
 // flat list of every deck with a unique key
 export const allDecks = data.tiers.flatMap(t => t.decks.map(d => ({ ...d, key: `${d.series}:${d.id}` })))
 // no prototype, so look-ups of names like "constructor" or "__proto__" (e.g. from an imported file) find nothing

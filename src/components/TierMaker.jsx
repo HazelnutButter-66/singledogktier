@@ -7,6 +7,7 @@ import { deckByKey, deckImage, deckName, deckLabel, deckSearchText, hue, palette
 import { useLang } from '../i18n'
 import { buildTierImage } from '../utils/exportImage'
 import SeriesHover from './SeriesHover'
+import IpSelect from './IpSelect'
 import { blank, fromCurrent, findContainer, loadStore, makeList, moveDeck, newTierId, parseImport, saveStore } from '../utils/makerState'
 
 // ---------- one deck thumbnail (draggable, and a drop target so items can be reordered) ----------
@@ -135,6 +136,8 @@ export default function TierMaker() {
   const { t, lang } = useLang()
   const [store, setStore] = useState(() => loadStore(t('maker.defaultName', { n: 1 }), x => t(`tier.${x.id}.short`)))
   const [query, setQuery] = useState('')
+  const [ip, setIp] = useState('')                  // pool filter: '' = all IPs
+  const [collapsed, setCollapsed] = useState(() => new Set()) // IP groups folded shut in the pool
   const [activeKey, setActiveKey] = useState(null) // deck being dragged
   const [menuKey, setMenuKey] = useState(null)     // deck whose "Move to…" menu is open
   useEffect(() => { saveStore(store) }, [store])
@@ -167,7 +170,18 @@ export default function TierMaker() {
   }
 
   const q = query.trim().toLowerCase()
-  const pool = useMemo(() => state.pool.filter(k => !q || deckSearchText(deckByKey[k]).includes(q)), [state.pool, q])
+  const pool = useMemo(
+    () => state.pool.filter(k => (!ip || deckByKey[k].series === ip) && (!q || deckSearchText(deckByKey[k]).includes(q))),
+    [state.pool, q, ip],
+  )
+  // the pool grouped under one heading per IP, sorted by the IP's name
+  const groups = useMemo(() => {
+    const m = new Map()
+    pool.forEach(k => { const s = deckByKey[k].series; if (!m.has(s)) m.set(s, []); m.get(s).push(k) })
+    return [...m].map(([slug, keys]) => ({ slug, name: deckName({ series: slug }, lang), keys }))
+      .sort((a, b) => a.name.localeCompare(b.name, lang === 'zh' ? 'zh-CN' : 'en'))
+  }, [pool, lang])
+  const toggleGroup = slug => setCollapsed(c => { const n = new Set(c); n.has(slug) ? n.delete(slug) : n.add(slug); return n })
 
   // ----- tiers -----
   const updateTier = (id, patch) => setState(s => ({ ...s, tiers: s.tiers.map(x => (x.id === id ? { ...x, ...patch } : x)) }))
@@ -189,7 +203,7 @@ export default function TierMaker() {
   const nextName = () => t('maker.defaultName', { n: store.lists.length + 1 })
   const newBlank = () => addList(blank(), nextName())
   const newOfficial = () => addList(fromCurrent(x => t(`tier.${x.id}.short`)), nextName())
-  const duplicate = () => addList({ tiers: active.tiers.map(x => ({ ...x, id: newTierId(), items: [...x.items] })), pool: [...active.pool], avatar: active.avatar }, t('maker.copySuffix', { name: active.name }))
+  const duplicate = () => addList({ tiers: active.tiers.map(x => ({ ...x, id: newTierId(), items: [...x.items] })), pool: [...active.pool], avatar: active.avatar, banner: active.banner }, t('maker.copySuffix', { name: active.name }))
   const rename = () => {
     const n = prompt(t('maker.promptName'), active.name)
     if (n && n.trim()) setStore(st => ({ ...st, lists: st.lists.map(l => (l.id === st.activeId ? { ...l, name: n.trim().slice(0, 40) } : l)) }))
@@ -203,9 +217,11 @@ export default function TierMaker() {
     })
   }
 
-  // profile picture: cropped to a square and shrunk to 256px, so it stays small in browser storage (it never leaves this device)
-  const setAvatar = avatar => setStore(st => ({ ...st, lists: st.lists.map(l => (l.id === st.activeId ? { ...l, avatar } : l)) }))
-  const pickAvatar = e => {
+  // two pictures per list, both shrunk so they stay small in browser storage (they never leave this device):
+  //   banner = wide cover picture, 1200 x 450;  avatar = round profile picture, 256 x 256. Faces are kept (the upper part wins when cropping).
+  const SIZES = { banner: [1200, 450], avatar: [256, 256] }
+  const setPic = (field, value) => setStore(st => ({ ...st, lists: st.lists.map(l => (l.id === st.activeId ? { ...l, [field]: value } : l)) }))
+  const pickPic = field => e => {
     const file = e.target.files?.[0]
     e.target.value = '' // lets the same file be chosen again later
     if (!file) return
@@ -213,19 +229,19 @@ export default function TierMaker() {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
-      const S = 256, c = document.createElement('canvas')
-      c.width = c.height = S
-      const r = Math.max(S / img.width, S / img.height)
+      const [cw, ch] = SIZES[field]
+      const c = document.createElement('canvas')
+      c.width = cw; c.height = ch
+      const r = Math.max(cw / img.width, ch / img.height)
       const ctx = c.getContext('2d')
-      ctx.fillStyle = '#161926'; ctx.fillRect(0, 0, S, S)
-      ctx.drawImage(img, (S - img.width * r) / 2, (S - img.height * r) / 2, img.width * r, img.height * r)
+      ctx.fillStyle = '#161926'; ctx.fillRect(0, 0, cw, ch)
+      ctx.drawImage(img, (cw - img.width * r) / 2, (ch - img.height * r) * 0.25, img.width * r, img.height * r)
       URL.revokeObjectURL(url)
-      setAvatar(c.toDataURL('image/jpeg', 0.85))
+      setPic(field, c.toDataURL('image/jpeg', 0.82))
     }
     img.onerror = () => { URL.revokeObjectURL(url); alert(t('maker.avatarBad')) }
     img.src = url
   }
-
   // load a downloaded file back in, as a new list (it never overwrites the list you are editing)
   const importFile = async e => {
     const file = e.target.files?.[0]
@@ -246,6 +262,7 @@ export default function TierMaker() {
       app: 'singledogk-tierlist', version: 1,
       name: active.name,
       avatar: active.avatar || '',
+      banner: active.banner || '',
       tiers: state.tiers.map(x => ({ name: x.name, color: x.color, decks: x.items.map(k => ({ key: k, name: `${deckName(deckByKey[k], lang)} #${deckLabel(deckByKey[k])}` })) })),
     }
     const a = document.createElement('a')
@@ -253,6 +270,34 @@ export default function TierMaker() {
     a.download = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.json`
     a.click()
     URL.revokeObjectURL(a.href)
+  }
+
+  // draw the list into a PNG (used by both Preview and Build image)
+  const makeBlob = tiers => buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit'), avatar: active.avatar, banner: active.banner })
+  const fileName = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.png`
+
+  // Preview: show the finished picture on this page before building / saving it
+  const [preview, setPreview] = useState(null) // { url, file }
+  const closePreview = () => setPreview(p => { if (p) URL.revokeObjectURL(p.url); return null })
+  useEffect(() => {
+    if (!preview) return
+    const onKey = e => { if (e.key === 'Escape') closePreview() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [preview])
+  const showPreview = async () => {
+    if (building) return
+    const tiers = state.tiers.filter(x => x.items.length)
+    if (!tiers.length) return alert(t('maker.imgEmpty'))
+    setBuilding(true)
+    try {
+      const url = URL.createObjectURL(await makeBlob(tiers))
+      setPreview(p => { if (p) URL.revokeObjectURL(p.url); return { url, file: fileName } })
+    } catch {
+      alert(t('maker.imgFail'))
+    } finally {
+      setBuilding(false)
+    }
   }
 
   // draw the list into a PNG and show it in a new tab, so it can be saved with right-click / long-press
@@ -270,7 +315,7 @@ export default function TierMaker() {
       win.document.close()
     }
     try {
-      const blob = await buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit'), avatar: active.avatar })
+      const blob = await makeBlob(tiers)
       const url = URL.createObjectURL(blob)
       const file = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.png`
       if (win) {
@@ -298,7 +343,7 @@ export default function TierMaker() {
     <MenuCtx.Provider value={{ open: setMenuKey }}>
     <DndContext sensors={sensors} collisionDetection={collision} onDragStart={e => { setMenuKey(null); setActiveKey(e.active.id) }} onDragEnd={onDragEnd} onDragCancel={() => setActiveKey(null)}>
       <header className="border-b border-line bg-panel py-10">
-        <div className="mx-auto max-w-6xl px-5">
+        <div className="mx-auto max-w-7xl px-5">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('maker.title1')} <span className="text-accent2">{t('maker.title2')}</span></h1>
           <p className="mt-2 max-w-2xl text-mute">{t('maker.intro')}</p>
           <p className="mt-1 text-sm text-accent2">{t('maker.hint')}</p>
@@ -312,21 +357,34 @@ export default function TierMaker() {
             <button className={tb} onClick={rename}>{t('maker.rename')}</button>
             <button className={tb} onClick={duplicate}>{t('maker.duplicate')}</button>
             <button className={tb} onClick={removeList} disabled={store.lists.length < 2}>{t('maker.deleteList')}</button>
-            <span className="mx-1 hidden h-7 w-px bg-line sm:block" />
-            {active.avatar
-              ? <img src={active.avatar} alt="" className="size-10 rounded-full border border-line object-cover" />
-              : <span className="grid size-10 place-items-center rounded-full border border-dashed border-line text-lg text-mute">👤</span>}
-            <label className={`${tb} cursor-pointer`}>
-              {active.avatar ? t('maker.avatarChange') : t('maker.avatar')}
-              <input type="file" accept="image/*" className="hidden" onChange={pickAvatar} />
-            </label>
-            {active.avatar && <button className={tb} onClick={() => setAvatar('')}>{t('maker.avatarRemove')}</button>}
-          </div>
+            <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-2.5">
+              <div className="flex items-center gap-2">
+                {active.banner
+                  ? <img src={active.banner} alt="" className="h-10 w-[107px] rounded-md border border-line object-cover" />
+                  : <span className="grid h-10 w-[107px] place-items-center rounded-md border border-dashed border-line text-[11px] text-mute">1200 × 450</span>}
+                <label className={`${tb} cursor-pointer`}>
+                  {active.banner ? t('maker.bannerChange') : t('maker.banner')}
+                  <input type="file" accept="image/*" className="hidden" onChange={pickPic('banner')} />
+                </label>
+                {active.banner && <button className={tb} onClick={() => setPic('banner', '')}>{t('maker.bannerRemove')}</button>}
+              </div>
+              <div className="flex items-center gap-2">
+                {active.avatar
+                  ? <img src={active.avatar} alt="" className="size-10 rounded-full border border-line object-cover" />
+                  : <span className="grid size-10 place-items-center rounded-full border border-dashed border-line text-lg text-mute">👤</span>}
+                <label className={`${tb} cursor-pointer`}>
+                  {active.avatar ? t('maker.avatarChange') : t('maker.avatar')}
+                  <input type="file" accept="image/*" className="hidden" onChange={pickPic('avatar')} />
+                </label>
+                {active.avatar && <button className={tb} onClick={() => setPic('avatar', '')}>{t('maker.avatarRemove')}</button>}
+              </div>
+            </div>          </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
             <button className={`${tb} !border-accent !bg-accent text-white`} onClick={addTier}>{t('maker.add')}</button>
             <button className={tb} onClick={newBlank}>{t('maker.newBlank')}</button>
             <button className={tb} onClick={newOfficial}>{t('maker.newOfficial')}</button>
+            <button className={tb} onClick={showPreview} disabled={building}>{t('maker.preview')}</button>
             <button className={`${tb} !border-accent2 text-accent2`} onClick={buildImage} disabled={building}>{building ? t('maker.building') : t('maker.buildImage')}</button>
             {/* Download / Import JSON are hidden for now. The code (download, importFile) is still above; put these back to show them:
             <button className={tb} onClick={download}>{t('maker.download')}</button>
@@ -335,7 +393,7 @@ export default function TierMaker() {
         </div>
       </header>
 
-      <SeriesHover className="mx-auto block max-w-6xl px-5 py-6">
+      <SeriesHover className="mx-auto grid max-w-7xl items-start gap-6 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-2.5">
           {state.tiers.map((tr, i) => (
             <TierRow key={tr.id} tier={tr} index={i} count={state.tiers.length}
@@ -344,21 +402,52 @@ export default function TierMaker() {
           {!state.tiers.length && <p className="rounded-xl border border-dashed border-line p-8 text-center text-mute">{t('maker.noTiers')}</p>}
         </div>
 
-        <section className="mt-6 rounded-2xl border border-line bg-panel">
+        {/* wide screens: the pool sits on the right and stays in view while you scroll the tiers; phones: it goes below */}
+        <section className="rounded-2xl border border-line bg-panel lg:sticky lg:top-[76px]">
           <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
             <h2 className="font-semibold">{t('maker.pool')} <span className="font-normal text-mute">· {t('maker.poolCount', { left: state.pool.length, placed })}</span></h2>
-            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('maker.searchPool')} aria-label={t('maker.searchPool')}
-              className="ml-auto min-w-[180px] rounded-[10px] border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent2" />
+            <div className="ml-auto flex min-w-0 flex-wrap gap-2">
+              <IpSelect value={ip} onChange={setIp} className="!bg-bg !py-1.5" />
+              <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('maker.searchPool')} aria-label={t('maker.searchPool')}
+                className="min-w-[140px] flex-1 rounded-[10px] border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent2" />
+            </div>
           </div>
-          <Drop id="pool" className="flex max-h-[420px] min-h-[120px] flex-wrap content-start gap-1.5 overflow-y-auto p-3">
-            {pool.map(k => <Thumb key={k} d={deckByKey[k]} />)}
-            {!pool.length && <p className="m-auto text-sm text-mute">{state.pool.length ? t('maker.poolNoMatch') : t('maker.poolEmpty')}</p>}
+          <Drop id="pool" className="max-h-[420px] min-h-[120px] overflow-y-auto p-3 lg:max-h-[calc(100vh-200px)]">
+            {groups.map(g => {
+              const shut = collapsed.has(g.slug) && !ip && !q // searching or filtering always shows the matches
+              return (
+                <div key={g.slug} className="mb-2">
+                  <button onClick={() => toggleGroup(g.slug)} aria-expanded={!shut}
+                    className="mb-1.5 flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm font-semibold hover:bg-panel2">
+                    <span className="w-3 text-xs text-mute">{shut ? '▸' : '▾'}</span>
+                    <span className="truncate">{g.name}</span>
+                    <span className="ml-auto text-xs font-normal text-mute">{g.keys.length}</span>
+                  </button>
+                  {!shut && <div className="flex flex-wrap gap-1.5">{g.keys.map(k => <Thumb key={k} d={deckByKey[k]} />)}</div>}
+                </div>
+              )
+            })}
+            {!pool.length && <p className="py-6 text-center text-sm text-mute">{state.pool.length ? t('maker.poolNoMatch') : t('maker.poolEmpty')}</p>}
           </Drop>
         </section>
       </SeriesHover>
 
       <DragOverlay dropAnimation={null}>{activeKey ? <Face d={deckByKey[activeKey]} dragging /> : null}</DragOverlay>
     </DndContext>
+
+    {preview && (
+      <div className="fixed inset-0 z-50 flex flex-col bg-black/85" onClick={closePreview}>
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-2 p-3" onClick={e => e.stopPropagation()}>
+          <b className="mr-auto truncate">{t('maker.preview')}</b>
+          <a href={preview.url} download={preview.file} className={tb}>{t('img.download')}</a>
+          <button className={tb} onClick={() => window.open(preview.url, '_blank')}>{t('maker.openTab')}</button>
+          <button className={tb} onClick={closePreview} aria-label={t('maker.cancel')}>✕</button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6" onClick={e => e.stopPropagation()}>
+          <img src={preview.url} alt={active.name} className="mx-auto w-full max-w-3xl rounded-xl" />
+        </div>
+      </div>
+    )}
 
     {menuKey && deckByKey[menuKey] && (
       <MoveMenu deckKey={menuKey} tiers={state.tiers} current={findContainer(state, menuKey)}

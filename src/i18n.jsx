@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const dict = {
   en: {
     'nav.list': 'Tier List', 'nav.maker': 'Tier Maker', 'nav.ban': 'Ban Pick', 'nav.changelog': 'Changelog',
+    'nav.saved': 'My Saved Lists', 'saved.title': 'My Saved Lists', 'saved.note': 'Saved in this browser only. Clearing browser data removes them.', 'saved.current': 'Editing', 'saved.stats': '{tiers} tiers · {decks} decks placed', 'saved.open': 'Open', 'saved.dup': 'Duplicate',
     'nav.login': 'Log in', 'nav.register': 'Register', 'nav.lang': '中文',
 
     'hero.updated': 'Updated {date} · v{v}',
@@ -12,6 +13,7 @@ const dict = {
     'hero.decks': 'decks ranked', 'hero.tiers': 'tiers', 'hero.weekly': 'Weekly', 'hero.review': 'meta review',
 
     'toolbar.search': 'Search deck or series…', 'toolbar.all': 'All',
+    'filter.allIp': 'All IPs', 'filter.ipLabel': 'Filter by IP',
     'tier.decks': '{n} decks',
     'tier.under-observation': 'Under Observation', 'tier.under-observation.short': 'Under Observation', 'tier.under-observation.desc': 'New / unproven',
     'tier.tier-1': 'Tier 1', 'tier.tier-1.short': 'T1', 'tier.tier-1.desc': 'Dominant',
@@ -47,15 +49,18 @@ const dict = {
     'maker.defaultName': 'List {n}', 'maker.copySuffix': '{name} (copy)', 'maker.promptName': 'Name for this list:',
     'maker.confirmDeleteList': 'Delete the list "{name}"? This cannot be undone.',
     'maker.import': 'Import JSON', 'maker.importBad': 'This file is not a valid tier list file.',
+    'maker.banner': 'Add banner picture', 'maker.bannerChange': 'Change banner', 'maker.bannerRemove': 'Remove banner',
     'maker.avatar': 'Add profile picture', 'maker.avatarChange': 'Change picture', 'maker.avatarRemove': 'Remove picture',
     'maker.avatarBad': 'Please choose an image file (JPG, PNG, WebP…) under 15 MB.',
     'img.building': 'Building your image… large lists can take a few seconds.',
+    'maker.preview': 'Preview', 'maker.openTab': 'Open in new tab',
     'maker.buildImage': 'Build image', 'maker.building': 'Building…',
     'maker.imgEmpty': 'Place at least one deck in a tier first.', 'maker.imgFail': 'Could not build the image. Please try again.',
     'img.credit': 'SingleDogK · Union Arena Malaysia Tier List', 'img.hint': 'Right-click the image (or long-press on a phone) and choose “Save image as…”.', 'img.download': 'Download PNG',
   },
   zh: {
     'nav.list': '梯队榜', 'nav.maker': '梯队制作', 'nav.ban': 'BP 禁选', 'nav.changelog': '更新日志',
+    'nav.saved': '我的榜单', 'saved.title': '我的榜单', 'saved.note': '仅保存在此浏览器中，清除浏览器数据会丢失。', 'saved.current': '编辑中', 'saved.stats': '{tiers} 个梯队 · 已放置 {decks} 套牌', 'saved.open': '打开', 'saved.dup': '复制',
     'nav.login': '登录', 'nav.register': '注册', 'nav.lang': 'EN',
 
     'hero.updated': '更新于 {date} · v{v}',
@@ -65,6 +70,7 @@ const dict = {
     'hero.decks': '套牌已收录', 'hero.tiers': '个梯队', 'hero.weekly': '每周', 'hero.review': '环境评估',
 
     'toolbar.search': '搜索套牌或系列…', 'toolbar.all': '全部',
+    'filter.allIp': '全部 IP', 'filter.ipLabel': '按 IP 筛选',
     'tier.decks': '{n} 套牌',
     'tier.under-observation': '观察中', 'tier.under-observation.short': '观察中', 'tier.under-observation.desc': '新套牌 / 尚待验证',
     'tier.tier-1': '第 1 梯队', 'tier.tier-1.short': 'T1', 'tier.tier-1.desc': '环境霸主',
@@ -100,9 +106,11 @@ const dict = {
     'maker.defaultName': '榜单 {n}', 'maker.copySuffix': '{name}（副本）', 'maker.promptName': '为这个榜单命名：',
     'maker.confirmDeleteList': '删除榜单“{name}”？此操作无法撤销。',
     'maker.import': '导入 JSON', 'maker.importBad': '这个文件不是有效的梯队榜文件。',
+    'maker.banner': '添加横幅图片', 'maker.bannerChange': '更换横幅', 'maker.bannerRemove': '移除横幅',
     'maker.avatar': '添加头像', 'maker.avatarChange': '更换头像', 'maker.avatarRemove': '移除头像',
     'maker.avatarBad': '请选择小于 15 MB 的图片文件（JPG、PNG、WebP…）。',
     'img.building': '正在生成图片…列表较大时可能需要几秒钟。',
+    'maker.preview': '预览', 'maker.openTab': '在新标签页打开',
     'maker.buildImage': '生成图片', 'maker.building': '生成中…',
     'maker.imgEmpty': '请先把至少一张套牌放进梯队。', 'maker.imgFail': '无法生成图片，请重试。',
     'img.credit': 'SingleDogK · Union Arena 马来西亚梯队榜', 'img.hint': '在图片上点右键（手机上长按），选择“图片另存为…”即可保存。', 'img.download': '下载 PNG',
