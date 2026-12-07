@@ -51,7 +51,7 @@ const textOn = hex => {
 
 const roundRect = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
 
-export async function buildTierImage({ title, tiers, lang, credit }) {
+export async function buildTierImage({ title, tiers, lang, credit, avatar }) {
   const W = 1200, pad = 24, labelW = 170, gap = 8, tw = 84, th = 112, titleH = 84, footH = 52
   const rowInner = W - pad * 2 - labelW - 16
   const cols = Math.max(1, Math.floor((rowInner + gap) / (tw + gap)))
@@ -77,8 +77,22 @@ export async function buildTierImage({ title, tiers, lang, credit }) {
 
   // background + title
   ctx.fillStyle = '#0d0f17'; ctx.fillRect(0, 0, W, H)
+  let titleX = pad
+  const av = avatar ? await loadImage(avatar) : null
+  if (av) {
+    // round profile picture to the left of the title
+    const d = 60, ax = pad, ay = (titleH - d) / 2 + 2
+    ctx.save()
+    ctx.beginPath(); ctx.arc(ax + d / 2, ay + d / 2, d / 2, 0, Math.PI * 2); ctx.clip()
+    const r = Math.max(d / av.width, d / av.height)
+    ctx.drawImage(av, ax + (d - av.width * r) / 2, ay + (d - av.height * r) / 2, av.width * r, av.height * r)
+    ctx.restore()
+    ctx.strokeStyle = '#2a2f45'; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(ax + d / 2, ay + d / 2, d / 2, 0, Math.PI * 2); ctx.stroke()
+    titleX = pad + d + 16
+  }
   ctx.fillStyle = '#ffffff'; ctx.font = `800 34px ${FONT}`; ctx.textBaseline = 'middle'
-  ctx.fillText(title, pad, titleH / 2 + 4, W - pad * 2)
+  ctx.fillText(title, titleX, titleH / 2 + 4, W - titleX - pad)
 
   let y = titleH
   for (const row of rows) {

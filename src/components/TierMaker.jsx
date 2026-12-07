@@ -15,7 +15,7 @@ function Face({ d, dragging }) {
   return (
     <div
       title={`${deckName(d, lang)} #${deckLabel(d)}`}
-      className={`relative grid aspect-[3/4] w-[76px] flex-none place-items-center overflow-hidden rounded-lg border border-line p-1 text-center text-[10px] leading-tight font-bold break-words text-white select-none ${dragging ? 'shadow-xl shadow-black/60 ring-2 ring-accent2' : ''}`}
+      className={`relative grid aspect-[3/4] w-[54px] flex-none sm:w-[76px] place-items-center overflow-hidden rounded-lg border border-line p-1 text-center text-[10px] leading-tight font-bold break-words text-white select-none ${dragging ? 'shadow-xl shadow-black/60 ring-2 ring-accent2' : ''}`}
       style={{ background: `hsl(${hue(d.series)} 45% 30%)` }}
     >
       {/* pointer-events-none: a long press on the image must not open the phone's "save image" menu, which cancels the drag */}
@@ -23,7 +23,7 @@ function Face({ d, dragging }) {
       {/* no picture: name fills the tile. With a picture: a solid bar along the bottom shows the IP name */}
       {broken
         ? <span>{deckName(d, lang)}</span>
-        : <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/80 px-1 py-0.5 text-[9px] leading-[1.15] font-bold text-white">{deckName(d, lang)}</span>}
+        : <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/80 px-0.5 py-0.5 text-[8px] leading-[1.15] sm:px-1 sm:text-[9px] font-bold text-white">{deckName(d, lang)}</span>}
     </div>
   )
 }
@@ -98,14 +98,14 @@ function TierRow({ tier, index, count, onChange, onMove, onRemove }) {
   const { t } = useLang()
   const btn = 'grid size-6 place-items-center rounded bg-black/25 text-xs text-white hover:bg-black/45 disabled:opacity-30'
   return (
-    <div className="grid grid-cols-[120px_1fr] overflow-hidden rounded-xl border border-line bg-panel max-sm:grid-cols-[84px_1fr]">
-      <div className="relative flex flex-col justify-between gap-2 p-2.5" style={{ background: tier.color }}>
+    <div className="grid overflow-hidden rounded-xl border border-line bg-panel sm:grid-cols-[120px_1fr]">
+      <div className="relative flex items-center gap-2 p-2.5 sm:flex-col sm:items-stretch sm:justify-between" style={{ background: tier.color }}>
         <textarea
           value={tier.name} onChange={e => onChange({ name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={e => e.key === 'Enter' && e.preventDefault()}
           aria-label={t('maker.tierName')} maxLength={24} rows={2}
-          className="w-full resize-none rounded bg-black/20 px-1.5 py-1 text-sm leading-tight font-bold text-white outline-none placeholder:text-white/60 focus:bg-black/35"
+          className="w-full min-w-0 resize-none rounded bg-black/20 max-sm:flex-1 px-1.5 py-1 text-sm leading-tight font-bold text-white outline-none placeholder:text-white/60 focus:bg-black/35"
         />
-        <div className="flex flex-wrap gap-1">
+        <div className="flex gap-1 max-sm:flex-none sm:flex-wrap">
           <button className={btn} onClick={() => onMove(-1)} disabled={index === 0} aria-label={t('maker.up')}>↑</button>
           <button className={btn} onClick={() => onMove(1)} disabled={index === count - 1} aria-label={t('maker.down')}>↓</button>
           <button className={btn} onClick={() => setOpen(o => !o)} aria-label={t('maker.color')}>🎨</button>
@@ -187,7 +187,7 @@ export default function TierMaker() {
   const nextName = () => t('maker.defaultName', { n: store.lists.length + 1 })
   const newBlank = () => addList(blank(), nextName())
   const newOfficial = () => addList(fromCurrent(x => t(`tier.${x.id}.short`)), nextName())
-  const duplicate = () => addList({ tiers: active.tiers.map(x => ({ ...x, id: newTierId(), items: [...x.items] })), pool: [...active.pool] }, t('maker.copySuffix', { name: active.name }))
+  const duplicate = () => addList({ tiers: active.tiers.map(x => ({ ...x, id: newTierId(), items: [...x.items] })), pool: [...active.pool], avatar: active.avatar }, t('maker.copySuffix', { name: active.name }))
   const rename = () => {
     const n = prompt(t('maker.promptName'), active.name)
     if (n && n.trim()) setStore(st => ({ ...st, lists: st.lists.map(l => (l.id === st.activeId ? { ...l, name: n.trim().slice(0, 40) } : l)) }))
@@ -199,6 +199,29 @@ export default function TierMaker() {
       const lists = st.lists.filter(l => l.id !== st.activeId)
       return { lists, activeId: lists[Math.min(i, lists.length - 1)].id }
     })
+  }
+
+  // profile picture: cropped to a square and shrunk to 256px, so it stays small in browser storage (it never leaves this device)
+  const setAvatar = avatar => setStore(st => ({ ...st, lists: st.lists.map(l => (l.id === st.activeId ? { ...l, avatar } : l)) }))
+  const pickAvatar = e => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // lets the same file be chosen again later
+    if (!file) return
+    if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) return alert(t('maker.avatarBad'))
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const S = 256, c = document.createElement('canvas')
+      c.width = c.height = S
+      const r = Math.max(S / img.width, S / img.height)
+      const ctx = c.getContext('2d')
+      ctx.fillStyle = '#161926'; ctx.fillRect(0, 0, S, S)
+      ctx.drawImage(img, (S - img.width * r) / 2, (S - img.height * r) / 2, img.width * r, img.height * r)
+      URL.revokeObjectURL(url)
+      setAvatar(c.toDataURL('image/jpeg', 0.85))
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); alert(t('maker.avatarBad')) }
+    img.src = url
   }
 
   const download = () => {
@@ -222,7 +245,7 @@ export default function TierMaker() {
     setBuilding(true)
     const win = window.open('', '_blank') // must open inside the click, or popup blockers stop it
     try {
-      const blob = await buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit') })
+      const blob = await buildTierImage({ title: active.name, tiers, lang, credit: t('img.credit'), avatar: active.avatar })
       const url = URL.createObjectURL(blob)
       const file = `${active.name.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'tier-list'}.png`
       const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -265,6 +288,15 @@ export default function TierMaker() {
             <button className={tb} onClick={rename}>{t('maker.rename')}</button>
             <button className={tb} onClick={duplicate}>{t('maker.duplicate')}</button>
             <button className={tb} onClick={removeList} disabled={store.lists.length < 2}>{t('maker.deleteList')}</button>
+            <span className="mx-1 hidden h-7 w-px bg-line sm:block" />
+            {active.avatar
+              ? <img src={active.avatar} alt="" className="size-10 rounded-full border border-line object-cover" />
+              : <span className="grid size-10 place-items-center rounded-full border border-dashed border-line text-lg text-mute">👤</span>}
+            <label className={`${tb} cursor-pointer`}>
+              {active.avatar ? t('maker.avatarChange') : t('maker.avatar')}
+              <input type="file" accept="image/*" className="hidden" onChange={pickAvatar} />
+            </label>
+            {active.avatar && <button className={tb} onClick={() => setAvatar('')}>{t('maker.avatarRemove')}</button>}
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">

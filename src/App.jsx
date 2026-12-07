@@ -5,7 +5,6 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Toolbar from './components/Toolbar'
 import TierSection from './components/TierSection'
-import InfoCards from './components/InfoCards'
 import { deckSearchText } from './utils/decks'
 import { useLang } from './i18n'
 
@@ -43,7 +42,6 @@ export default function App() {
               ? visible.map(({ tier, decks }) => <TierSection key={tier.id} tier={tier} decks={decks} imageBase={imageBase} />)
               : <p className="p-10 text-center text-mute">{t('list.empty')}</p>}
           </main>
-          <InfoCards />
         </>
       )}
       <footer className="border-t border-line py-6 text-sm text-mute">

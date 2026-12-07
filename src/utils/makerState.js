@@ -67,7 +67,11 @@ export const loadStore = (firstName = 'List 1', label) => {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY))
     if (s && Array.isArray(s.lists) && s.lists.length) {
-      const lists = s.lists.map(l => ({ id: l.id || newListId(), name: String(l.name || 'List'), ...sanitize(l) }))
+      const lists = s.lists.map(l => ({
+        id: l.id || newListId(), name: String(l.name || 'List'),
+        avatar: typeof l.avatar === 'string' && l.avatar.startsWith('data:image/') ? l.avatar : '',
+        ...sanitize(l),
+      }))
       return { lists, activeId: lists.some(l => l.id === s.activeId) ? s.activeId : lists[0].id }
     }
   } catch { /* fall through to a fresh store */ }
